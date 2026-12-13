@@ -1,0 +1,775 @@
+@import "tailwindcss";
+
+/*
+ * Minerva — sistema de diseño.
+ *
+ * Identidad repartida por web-premium con marca bloqueada: marfil + bronce,
+ * Cinzel (capitales del wordmark), Inter de interfaz y JetBrains Mono de datos.
+ * El logo nuevo añade dos materiales de marca: oro decorativo (--foil) sobre
+ * tinta y azul lapislázuli (--lapis / --plate) para las portadas grabadas.
+ * Los temas del lector (claro, sepia, oscuro, OLED) cambian en caliente vía
+ * `data-theme` sin volver a renderizar la aplicación.
+ */
+
+@theme {
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --color-canvas: var(--minerva-canvas);
+  --color-surface: var(--minerva-surface);
+  --color-surface-raised: var(--minerva-surface-raised);
+  --color-border-subtle: var(--minerva-border);
+  --color-border-strong: var(--minerva-border-strong);
+  --color-ink: var(--minerva-ink);
+  --color-ink-muted: var(--minerva-ink-muted);
+  --color-accent: var(--minerva-accent);
+  --color-accent-contrast: var(--minerva-accent-contrast);
+  --color-accent-soft: var(--minerva-accent-soft);
+  --color-foil: var(--minerva-foil);
+  --color-lapis: var(--minerva-lapis);
+  --color-plate: var(--minerva-plate);
+  --color-plate-ink: var(--minerva-plate-ink);
+  --color-plate-foil: var(--minerva-plate-foil);
+  --color-success: var(--minerva-success);
+  --color-warning: var(--minerva-warning);
+  --color-danger: var(--minerva-danger);
+  --color-info: var(--minerva-info);
+
+  --radius-panel: 14px;
+  --radius-control: 999px;
+}
+
+:root {
+  color-scheme: light;
+  --minerva-canvas: #faf8f4;
+  --minerva-surface: #fffdf9;
+  --minerva-surface-raised: #f3eee4;
+  --minerva-border: color-mix(in srgb, #26211b 9%, transparent);
+  --minerva-border-strong: color-mix(in srgb, #26211b 18%, transparent);
+  --minerva-ink: #26211b;
+  --minerva-ink-muted: #6d6355;
+  --minerva-accent: #82540f;
+  --minerva-accent-contrast: #ffffff;
+  --minerva-accent-soft: color-mix(in srgb, #82540f 14%, transparent);
+  --minerva-foil: #c9a253;
+  --minerva-lapis: #2f5d80;
+  --minerva-plate: #1e3d5c;
+  --minerva-plate-ink: #0d2136;
+  --minerva-plate-foil: #d0a75c;
+  --minerva-success: #047857;
+  --minerva-warning: #c2410c;
+  --minerva-danger: #be123c;
+  --minerva-info: #0e7490;
+  --minerva-shadow: color-mix(in srgb, #26211b 16%, transparent);
+}
+
+:root[data-theme="sepia"] {
+  --minerva-canvas: #f3ecdd;
+  --minerva-surface: #fbf5e8;
+  --minerva-surface-raised: #efe6d2;
+  --minerva-border: color-mix(in srgb, #33291d 10%, transparent);
+  --minerva-border-strong: color-mix(in srgb, #33291d 20%, transparent);
+  --minerva-ink: #33291d;
+  --minerva-ink-muted: #6f6250;
+  --minerva-accent: #7c4f0d;
+  --minerva-accent-contrast: #fffaf0;
+  --minerva-accent-soft: color-mix(in srgb, #7c4f0d 14%, transparent);
+  --minerva-foil: #b98f3e;
+  --minerva-lapis: #35618a;
+  --minerva-shadow: color-mix(in srgb, #33291d 16%, transparent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --minerva-canvas: #151412;
+  --minerva-surface: #1d1b18;
+  --minerva-surface-raised: #26231e;
+  --minerva-border: color-mix(in srgb, #e8e3d8 10%, transparent);
+  --minerva-border-strong: color-mix(in srgb, #e8e3d8 20%, transparent);
+  --minerva-ink: #e8e3d8;
+  --minerva-ink-muted: #a8a196;
+  --minerva-accent: #d6a84e;
+  --minerva-accent-contrast: #201a10;
+  --minerva-accent-soft: color-mix(in srgb, #d6a84e 16%, transparent);
+  --minerva-foil: #d6b36a;
+  --minerva-lapis: #8fb3d1;
+  --minerva-shadow: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="oled"] {
+  color-scheme: dark;
+  --minerva-canvas: #000000;
+  --minerva-surface: #000000;
+  --minerva-surface-raised: #0b0b0b;
+  --minerva-border: rgba(255, 255, 255, 0.12);
+  --minerva-border-strong: rgba(255, 255, 255, 0.24);
+  --minerva-ink: #ffffff;
+  --minerva-ink-muted: #a6a6a6;
+  --minerva-accent: #f2c45c;
+  --minerva-accent-contrast: #000000;
+  --minerva-accent-soft: rgba(242, 196, 92, 0.18);
+  --minerva-foil: #e8c476;
+  --minerva-lapis: #a9c9e2;
+  --minerva-shadow: rgba(0, 0, 0, 0.9);
+}
+
+/* OLED busca negro puro: sin la textura de puntillo del resto de temas. */
+:root[data-theme="oled"] body::before {
+  opacity: 0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    caret-color: var(--minerva-accent);
+  }
+
+  /* Puntillo de grabado: el motivo de fondo repartido, desvanecido hacia abajo. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--minerva-ink) 10%, transparent) 1px,
+      transparent 1.4px
+    );
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black 0%, transparent 78%);
+    opacity: 0.5;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  ::selection {
+    background-color: var(--minerva-accent-soft);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--minerva-accent);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--minerva-border-strong) transparent;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--minerva-border-strong) transparent;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Momento firma: las piezas del layout vuelan desde su borde hasta su sitio. */
+  .assemble {
+    animation: minerva-assemble 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--assemble-delay, 0ms);
+  }
+
+  .plate-stipple {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--minerva-plate-foil) 8%, transparent) 1px,
+      transparent 1.2px
+    );
+    background-size: 7px 7px;
+  }
+
+  /* Cuaderno TipTap: tipografía rica dentro del panel. */
+  .note-prose {
+    outline: none;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--minerva-ink);
+  }
+  .note-prose > * + * {
+    margin-top: 0.85em;
+  }
+  .note-prose h1 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .note-prose h2 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .note-prose h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .note-prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .note-prose ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .note-prose blockquote {
+    border-left: 1px solid var(--minerva-border-strong);
+    padding-left: 0.75rem;
+    color: var(--minerva-ink-muted);
+    font-style: italic;
+  }
+  .note-prose pre {
+    background: var(--minerva-surface-raised);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    overflow-x: auto;
+  }
+  .note-prose code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .note-prose pre code {
+    font-size: inherit;
+  }
+  .note-prose hr {
+    border: none;
+    border-top: 1px solid var(--minerva-border-strong);
+    margin: 0.9em 0;
+  }
+  .note-prose a {
+    color: var(--minerva-accent);
+    text-decoration: underline;
+  }
+  .note-prose .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    color: var(--minerva-ink-muted);
+    opacity: 0.7;
+  }
+
+  /* Artículo de Wikipedia dentro del lector: prosa legible y temable. */
+  .article-prose {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--minerva-ink);
+  }
+  .article-prose > * + * {
+    margin-top: 0.8em;
+  }
+  .article-prose h2,
+  .article-prose h3,
+  .article-prose h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    margin-top: 1.4em;
+  }
+  .article-prose h2 {
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--minerva-border-subtle);
+    padding-bottom: 0.3em;
+  }
+  .article-prose h3 {
+    font-size: 1rem;
+  }
+  .article-prose h4 {
+    font-size: 0.9375rem;
+  }
+  .article-prose ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  .article-prose ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  .article-prose li + li {
+    margin-top: 0.25em;
+  }
+  .article-prose blockquote {
+    border-left: 1px solid var(--minerva-border-strong);
+    padding-left: 0.9rem;
+    color: var(--minerva-ink-muted);
+    font-style: italic;
+  }
+  .article-prose a {
+    color: var(--minerva-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .article-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--minerva-border-subtle);
+  }
+  .article-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .article-prose th,
+  .article-prose td {
+    border: 1px solid var(--minerva-border-subtle);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .article-prose th {
+    background: var(--minerva-surface-raised);
+    font-weight: 600;
+  }
+  .article-prose hr {
+    border: none;
+    border-top: 1px solid var(--minerva-border-strong);
+    margin: 1.2em 0;
+  }
+  .article-prose ::selection {
+    background: var(--minerva-accent-soft);
+  }
+}
+
+@keyframes minerva-assemble {
+  from {
+    opacity: 0;
+    transform: var(--assemble-from, translateY(16px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Paso de página: la instantánea de View Transitions cubre solo el marco
+   del libro, no la cabecera, el pie ni los paneles. */
+:root[data-page-turn] .minerva-page-frame {
+  view-transition-name: minerva-page;
+  background: var(--minerva-canvas);
+}
+
+:root[data-page-turn]::view-transition-old(root) {
+  display: none;
+}
+:root[data-page-turn]::view-transition-new(root),
+:root[data-page-turn]::view-transition-group(minerva-page) {
+  animation: none;
+}
+
+::view-transition-image-pair(minerva-page) {
+  isolation: isolate;
+  overflow: clip;
+  background: var(--minerva-canvas);
+}
+
+::view-transition-old(minerva-page),
+::view-transition-new(minerva-page) {
+  animation: 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  mix-blend-mode: normal;
+  backface-visibility: hidden;
+}
+
+@keyframes minerva-page-stay {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+
+@keyframes minerva-page-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes minerva-page-cover-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes minerva-page-cover-in-reverse {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes minerva-page-flip-out {
+  0% { transform: perspective(1100px) rotateY(0deg); opacity: 1; }
+  49% { opacity: 1; }
+  50%, 100% { transform: perspective(1100px) rotateY(var(--flip-out, -90deg)); opacity: 0; }
+}
+
+@keyframes minerva-page-flip-in {
+  0%, 50% { transform: perspective(1100px) rotateY(var(--flip-in, 90deg)); opacity: 0; }
+  51% { opacity: 1; }
+  100% { transform: perspective(1100px) rotateY(0deg); opacity: 1; }
+}
+
+@keyframes minerva-page-slide-out {
+  to { transform: translateX(var(--slide-out, -100%)); }
+}
+
+@keyframes minerva-page-slide-in {
+  from { transform: translateX(var(--slide-in, 100%)); }
+}
+
+/* Curvatura de papel: el skew dobla la hoja mientras gira; la sombra
+   de contacto crece a mitad del giro y se asienta al caer. */
+@keyframes minerva-page-curl-out {
+  0% {
+    transform: perspective(1100px) rotateY(0deg) skewY(0deg) translateZ(0);
+    filter: drop-shadow(0 0 0 transparent);
+    opacity: 1;
+  }
+  40% {
+    transform: perspective(1100px) rotateY(-30deg) skewY(-5deg) translateZ(12px);
+    filter:
+      drop-shadow(-4px 3px 4px rgb(0 0 0 / 0.24))
+      drop-shadow(-12px 9px 16px rgb(0 0 0 / 0.24));
+    opacity: 0.98;
+  }
+  75% {
+    transform: perspective(1100px) rotateY(-84deg) skewY(-8deg) translateZ(10px);
+    filter:
+      drop-shadow(-6px 5px 6px rgb(0 0 0 / 0.26))
+      drop-shadow(-20px 14px 24px rgb(0 0 0 / 0.28));
+    opacity: 0.94;
+  }
+  100% {
+    transform: perspective(1100px) rotateY(-112deg) skewY(-3deg) translateZ(0);
+    filter: drop-shadow(-26px 16px 28px rgb(0 0 0 / 0.18));
+    opacity: 0.82;
+  }
+}
+
+@keyframes minerva-page-curl-out-reverse {
+  0% {
+    transform: perspective(1100px) rotateY(0deg) skewY(0deg) translateZ(0);
+    filter: drop-shadow(0 0 0 transparent);
+    opacity: 1;
+  }
+  40% {
+    transform: perspective(1100px) rotateY(30deg) skewY(5deg) translateZ(12px);
+    filter:
+      drop-shadow(4px 3px 4px rgb(0 0 0 / 0.24))
+      drop-shadow(12px 9px 16px rgb(0 0 0 / 0.24));
+    opacity: 0.98;
+  }
+  75% {
+    transform: perspective(1100px) rotateY(84deg) skewY(8deg) translateZ(10px);
+    filter:
+      drop-shadow(6px 5px 6px rgb(0 0 0 / 0.26))
+      drop-shadow(20px 14px 24px rgb(0 0 0 / 0.28));
+    opacity: 0.94;
+  }
+  100% {
+    transform: perspective(1100px) rotateY(112deg) skewY(3deg) translateZ(0);
+    filter: drop-shadow(26px 16px 28px rgb(0 0 0 / 0.18));
+    opacity: 0.82;
+  }
+}
+
+:root[data-page-turn="slide"]::view-transition-old(minerva-page) {
+  animation-name: minerva-page-slide-out;
+  z-index: 1;
+}
+:root[data-page-turn="slide"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-stay;
+}
+:root[data-page-turn="slide"][data-page-turn-zone="left"]::view-transition-old(minerva-page) {
+  --slide-out: 100%;
+}
+:root[data-page-turn="slide"][data-page-turn-zone="left"]::view-transition-new(minerva-page) {
+  --slide-in: -100%;
+}
+
+:root[data-page-turn="fade"]::view-transition-old(minerva-page) {
+  animation-name: minerva-page-fade-out;
+  z-index: 1;
+}
+:root[data-page-turn="fade"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-stay;
+}
+
+:root[data-page-turn="cover"]::view-transition-old(minerva-page) {
+  animation-name: minerva-page-stay;
+}
+:root[data-page-turn="cover"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-cover-in;
+  box-shadow: -10px 0 18px rgb(0 0 0 / 0.35);
+}
+:root[data-page-turn="cover"][data-page-turn-zone="left"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-cover-in-reverse;
+  box-shadow: 10px 0 18px rgb(0 0 0 / 0.35);
+}
+
+:root[data-page-turn="flip"]::view-transition-old(minerva-page) {
+  animation-name: minerva-page-flip-out;
+}
+:root[data-page-turn="flip"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-flip-in;
+}
+:root[data-page-turn="flip"]::view-transition-old(minerva-page),
+:root[data-page-turn="flip"]::view-transition-new(minerva-page) {
+  transform-origin: center;
+  animation-timing-function: ease-in-out;
+}
+:root[data-page-turn="flip"][data-page-turn-zone="left"]::view-transition-old(minerva-page) {
+  --flip-out: 90deg;
+}
+:root[data-page-turn="flip"][data-page-turn-zone="left"]::view-transition-new(minerva-page) {
+  --flip-in: -90deg;
+}
+
+:root[data-page-turn="book"]::view-transition-old(minerva-page) {
+  z-index: 1;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+:root[data-page-turn="book"]::view-transition-new(minerva-page) {
+  animation-name: minerva-page-stay;
+}
+:root[data-page-turn="book"][data-page-turn-zone="right"]::view-transition-old(minerva-page) {
+  transform-origin: left center;
+  animation-name: minerva-page-curl-out;
+}
+:root[data-page-turn="book"][data-page-turn-zone="left"]::view-transition-old(minerva-page) {
+  transform-origin: right center;
+  animation-name: minerva-page-curl-out-reverse;
+}
+
+/* Vista previa de las transiciones en Ajustes. */
+.page-preview {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.page-preview-book {
+  position: absolute;
+  inset: 0;
+  perspective: 500px;
+}
+.page-preview-spread {
+  position: absolute;
+  inset: 0;
+}
+.page-preview-spread span {
+  position: absolute;
+  border: 1px solid var(--minerva-border-strong);
+  border-radius: 4px;
+}
+.pp-left {
+  inset: 8% 52% 8% 10%;
+  background:
+    linear-gradient(to left, var(--minerva-border-subtle), transparent 18%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 7px,
+      var(--minerva-border-subtle) 7px 9px
+    ),
+    var(--minerva-surface-raised);
+}
+.pp-right {
+  inset: 8% 10% 8% 52%;
+  border-left: 2px solid var(--minerva-accent);
+  transform-origin: left center;
+  background:
+    linear-gradient(to right, var(--minerva-border-subtle), transparent 14%),
+    var(--minerva-surface-raised);
+  box-shadow:
+    2px 0 0 var(--minerva-border-subtle),
+    4px 0 0 var(--minerva-surface);
+}
+.pp-right::after {
+  content: "";
+  position: absolute;
+  inset: 24% 18% auto;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--minerva-border-strong);
+  box-shadow:
+    0 8px 0 var(--minerva-border-subtle),
+    0 16px 0 var(--minerva-border-subtle),
+    0 24px 0 var(--minerva-border-subtle);
+  opacity: 0.7;
+}
+.page-preview-new {
+  opacity: 0;
+}
+.page-preview-new .pp-left {
+  background-position: 0 0, 0 4px, 0 0;
+}
+.page-preview-new .pp-right {
+  background:
+    linear-gradient(to right, var(--minerva-border-subtle), transparent 14%),
+    var(--minerva-surface);
+}
+/* Contenido distinto al de la hoja vieja: el cambio de página se percibe. */
+.page-preview-new .pp-right::after {
+  inset: 18% 30% auto 18%;
+  height: 3px;
+  background: var(--minerva-accent);
+  box-shadow:
+    0 10px 0 var(--minerva-border-subtle),
+    0 18px 0 var(--minerva-border-subtle),
+    0 26px 0 var(--minerva-border-subtle),
+    0 34px 0 var(--minerva-border-subtle);
+  opacity: 0.9;
+}
+.page-preview.is-playing .page-preview-new {
+  opacity: 1;
+}
+.page-preview.is-playing .page-preview-old,
+.page-preview.is-playing .page-preview-new {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: both;
+}
+/* Instantáneo: corte discreto del spread completo. */
+.page-preview[data-kind="instant"].is-playing .page-preview-old {
+  opacity: 0;
+}
+/* Deslizar: el libro completo se desplaza lateralmente. */
+.page-preview[data-kind="slide"].is-playing .page-preview-old {
+  animation-name: minerva-page-slide-out;
+}
+.page-preview[data-kind="slide"].is-playing .page-preview-new {
+  animation-name: minerva-page-slide-in;
+}
+/* Fundido: la página saliente se desvanece sobre la entrante. */
+.page-preview[data-kind="fade"] .page-preview-old {
+  z-index: 2;
+}
+.page-preview[data-kind="fade"] .page-preview-new {
+  z-index: 1;
+}
+.page-preview[data-kind="fade"].is-playing .page-preview-old {
+  animation-name: minerva-page-fade-out;
+}
+/* Cubrir: el spread nuevo entra por encima del anterior. */
+.page-preview[data-kind="cover"].is-playing .page-preview-old {
+  animation-name: minerva-page-stay;
+}
+.page-preview[data-kind="cover"].is-playing .page-preview-new {
+  animation-name: minerva-page-cover-in;
+}
+.page-preview[data-kind="cover"].is-playing .page-preview-new,
+.page-preview[data-kind="slide"].is-playing .page-preview-new {
+  box-shadow: -10px 0 18px rgb(0 0 0 / 0.35);
+}
+/* Voltear gira la página sobre su centro. Libro real dobla la hoja desde el lomo. */
+.page-preview[data-kind="flip"].is-playing .page-preview-old {
+  animation-name: minerva-page-flip-out;
+}
+.page-preview[data-kind="flip"].is-playing .page-preview-new {
+  animation-name: minerva-page-flip-in;
+}
+.page-preview[data-kind="flip"].is-playing .page-preview-spread {
+  animation-timing-function: ease-in-out;
+}
+.page-preview[data-kind="book"] .page-preview-old {
+  z-index: 2;
+}
+.page-preview[data-kind="book"] .page-preview-new {
+  z-index: 1;
+}
+.page-preview[data-kind="book"].is-playing .pp-right {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  animation-fill-mode: both;
+}
+.page-preview[data-kind="book"].is-playing .pp-right::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  border: 1px solid var(--minerva-border-subtle);
+  border-radius: 4px;
+  background: var(--minerva-surface);
+}
+.page-preview[data-kind="book"].is-playing .pp-right::before {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 7px,
+      var(--minerva-border-subtle) 7px 9px
+    ),
+    var(--minerva-surface);
+  opacity: 0.6;
+}
+.page-preview[data-kind="book"].is-playing .pp-right {
+  animation-name: minerva-page-curl-out, minerva-preview-flex;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-duration: 240ms;
+}
+.pp-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 255 255 / 0.16) 50%,
+    transparent 58%
+  );
+}
+.page-preview[data-kind="book"].is-playing .pp-sheen {
+  animation: minerva-preview-sheen 240ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes minerva-preview-flex {
+  0% { border-radius: 4px; }
+  40% { border-radius: 10px 14px 12px 6px; }
+  75% { border-radius: 12px 16px 14px 6px; }
+  100% { border-radius: 6px; }
+}
+@keyframes minerva-preview-sheen {
+  0% { opacity: 0; transform: translateX(-35%); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(35%); }
+}
+
+
+
+/* Page previews use the same compositor as the reader. */
+.page-preview { border-radius: 10px; min-height: 144px; }

@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+out/
+/src-tauri/target/
+
+# Tauri generated files
+src-tauri/gen/schemas/
+src-tauri/gen/android/app/src/main/java/**/generated/
+src-tauri/gen/android/app/src/main/assets/tauri.conf.json
+src-tauri/gen/android/app/tauri.properties
+src-tauri/gen/android/.tauri/
+
+# Android build output and local signing material
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/buildSrc/build/
+src-tauri/gen/android/buildSrc/.gradle/
+.gradle/
+local.properties
+key.properties
+keystore.properties
+*.keystore
+*.jks
+*.p12
+
+# Local test books (copyrighted editions, served only by the dev server)
+Pruebas_libros/
+
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs and caches
+logs/
+*.log
+/out/.build-cache/
+
+# Operating system and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

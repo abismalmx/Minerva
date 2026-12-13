@@ -1,0 +1,331 @@
+<div align="center">
+
+<img src="docs/assets/minerva-logo.png" alt="Minerva" width="140" height="140" />
+
+# Minerva — lector de EPUB local-first con cuaderno de estudio
+
+[![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-blue.svg)](LICENSE)
+[![Privacidad](https://img.shields.io/badge/Privacidad-sin%20telemetr%C3%ADa-brightgreen)](#privacidad-y-modelo-de-seguridad)
+[![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
+
+**Tu biblioteca, tus notas y tu posición de lectura se quedan en tu dispositivo.**  
+*Un lector de EPUB para quien estudia lo que lee.*
+
+<p>
+  <a href="README.md">English</a> | <strong>Español</strong>
+</p>
+
+<p>
+  📖 <strong>Guía de usuario:</strong> <a href="docs/user-guide.es.md">Español</a> &bull; <a href="docs/user-guide.en.md">English</a>
+  &nbsp;&bull;&nbsp;
+  💻 <strong>Guía de desarrollo:</strong> <a href="docs/developer-guide.es.md">Español</a> &bull; <a href="docs/developer-guide.en.md">English</a>
+  <br>
+  📜 <strong>Avisos de terceros:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
+  &nbsp;&bull;&nbsp;
+  ⚖️ <strong>Licencia:</strong> <a href="LICENSE">AGPL-3.0</a>
+</p>
+
+</div>
+
+---
+
+## Índice
+
+- [Visión general](#visión-general)
+- [Qué la hace distinta](#qué-la-hace-distinta)
+- [Funciones](#funciones)
+  - [Biblioteca](#biblioteca) · [Lector](#lector) · [Cuaderno](#cuaderno) · [Inspector](#inspector) · [Sincronización](#sincronización-opcional) · [Respaldo](#respaldo)
+- [Privacidad y modelo de seguridad](#privacidad-y-modelo-de-seguridad)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Compilar y desarrollar](#compilar-y-desarrollar)
+- [Dónde viven tus datos](#dónde-viven-tus-datos)
+- [Estado y límites conocidos](#estado-y-límites-conocidos)
+- [Documentación](#documentación)
+- [Licencia](#licencia)
+- [Créditos](#créditos)
+
+---
+
+## Visión general
+
+**Minerva** es un lector de EPUB de escritorio y Android construido alrededor de
+una idea: leer y estudiar ocurren en el mismo sitio. El libro está a la izquierda
+y, a la derecha, un cuaderno con tus notas, citas, etiquetas, personajes y
+conceptos, anclado al pasaje exacto que estás leyendo.
+
+Está construido con **Tauri v2** (backend en Rust) y **React 19 + TypeScript +
+Vite + Tailwind CSS 4**. Todo —libros, notas, resaltados, entidades, progreso y
+estadísticas— vive en una base SQLite dentro del directorio de datos de la
+aplicación. Sin cuentas, sin telemetría y sin tráfico de red de fondo. La
+sincronización entre tus equipos es opcional y va cifrada de extremo a extremo.
+
+El motor de lectura es [Foliate-js](https://github.com/johnfactotum/foliate-js),
+vendorizado para que sus guards de carga y el saneado de EPUB sigan bajo nuestro
+control, y los efectos de paso de página están adaptados de
+[Readest](https://github.com/readest/readest).
+
+---
+
+## Qué la hace distinta
+
+| | Minerva |
+| :--- | :--- |
+| **Notas junto al texto** | Dos cuadernos en un panel: apuntes libres por libro o capítulo y notas ancladas a un pasaje, con una cita pulsable que vuelve a la posición exacta. |
+| **Capa de estudio** | Personajes, conceptos, lugares y términos se guardan como entidades con avatar, descripción y marcas dentro del texto del libro. |
+| **Consultas sin salir del libro** | Diccionario (RAE, con Wikcionario de respaldo) y artículos de Wikipedia dentro del lector, con el tema de la aplicación. |
+| **Los datos son de tu dispositivo** | SQLite y archivos bajo `$APPDATA/minerva`. Los respaldos son JSON y assets en una carpeta que eliges, fuera del directorio de datos. |
+| **Sincronización sin servidor propio** | Los registros cifrados viajan por relays Nostr públicos; los blobs van a almacenamiento Blossom. Las claves se derivan de tu contraseña maestra y no salen del equipo. |
+| **Lectura que se siente como papel** | Seis efectos de paso de página, cinco temas más uno personalizado, cuatro fuentes incluidas, justificación, guionado, regla de lectura, modo párrafo y auto-scroll. |
+
+Minerva lee **EPUB 2 y EPUB 3 sin DRM**. No gestiona DRM, no vende libros y no
+sube tu biblioteca a ningún sitio.
+
+---
+
+## Funciones
+
+### Biblioteca
+
+- Importa uno o varios `.epub` a la vez. Los duplicados se detectan por SHA-256,
+  así que importar dos veces el mismo archivo no crea una copia extra, y un
+  archivo roto no detiene al resto del lote.
+- Portada real, título, autor, idioma, descripción y número de secciones leídos
+  del propio libro.
+- Estanterías con creación y renombrado en línea, un libro por estantería, orden
+  por recientes/título/progreso y vista de rejilla o lista.
+- Celda destacada con tu última lectura, anillo de progreso y tiempo de lectura
+  acumulado (medido en local, solo mientras el documento está visible).
+- Borrado en dos pasos: se va la copia local del libro, tus notas se quedan.
+
+### Lector
+
+- Índice, búsqueda interna con coincidencias señaladas y navegación con
+  `Enter`/`Shift+Enter`, marcadores y resaltados en cinco colores
+  predefinidos más hasta cuatro colores personalizados.
+- Barra de selección: resaltar, RAE, Wikipedia, anotar, guardar como entidad.
+- Notas al pie en una ventana temada; imágenes con zoom (1×–4×) y
+  desplazamiento.
+- Doble página en ventanas anchas, paginación por sección, zonas de clic en los
+  márgenes y paso de página por teclado.
+- Seis efectos de paso de página (instantáneo, deslizar, fundido, cubrir, voltear
+  y libro real), forzados a instantáneo con `prefers-reduced-motion`.
+- Temas: claro, sepia, oscuro, OLED, automático y uno personalizado con aviso de
+  contraste por debajo de 3:1.
+- Tipografía: Literata, EB Garamond, Inter y Atkinson Hyperlegible; tamaño,
+  interlineado, justificación, guionado y espaciado entre párrafos y letras.
+- Regla de lectura, modo párrafo, auto-scroll con velocidad y pausa, y «volver al
+  punto de lectura» tras saltar desde el índice, la búsqueda, los marcadores o
+  los enlaces.
+
+### Cuaderno
+
+- **Cuaderno**: apuntes libres de estudio por libro o capítulo.
+- **Notas**: notas ancladas a un pasaje (CFI), creadas desde una selección o
+  sobre un resaltado, con una cita pulsable.
+- Editor de texto enriquecido con autoguardado, etiquetas jerárquicas y
+  exportación a Markdown por sección.
+
+### Inspector
+
+- Entidades de tipo personaje, concepto, lugar o término, buscables por nombre o
+  alias, con avatar elegido en Wikimedia Commons (autor y licencia visibles).
+- Marcas de entidad dibujadas sobre el texto del libro, con tarjeta al pasar el
+  cursor o pulsar.
+- Artículos de Wikipedia dentro del lector: navegación interna, selección de
+  texto y «ampliar este concepto» desde una selección.
+
+### Sincronización (opcional)
+
+- Sincronización cifrada de extremo a extremo de libros, progreso, resaltados,
+  notas, entidades y estanterías entre tus equipos.
+- Contraseña maestra → PBKDF2-SHA256 (100 000 iteraciones) → claves
+  independientes → AES-256-GCM. Las claves no son extraíbles y se guardan en un
+  llavero aparte.
+- Vinculación por código o QR (cámara); los códigos caducan a los 120 segundos.
+- Relleno del cifrado a bloques de tamaño y envíos con jitter para difuminar el
+  tamaño de cada registro y el tiempo fino en el relay.
+- Lista de dispositivos vinculados con desvinculación remota y una vía de
+  «olvidar clave en este equipo» para equipos perdidos.
+- Relays Nostr y servidores Blossom configurables; con la sincronización
+  desactivada no hay ninguna petición de red.
+
+### Respaldo
+
+- Copias automáticas en una carpeta que eliges, fuera del directorio de datos de
+  la aplicación, de modo que sobreviven a desinstalarla.
+- Un JSON con todos los registros más `assets/libros`, `assets/portadas` y
+  `assets/entidades`.
+- Retención escalonada: la copia más nueva de cada medio día durante tres días,
+  una al día hasta 35 días y un tope de 30 copias. Las manuales nunca se
+  reciclan.
+- Restaurar mezcla por fecha y nunca borra registros locales.
+
+---
+
+## Privacidad y modelo de seguridad
+
+- **Sin telemetría, sin cuentas y sin peticiones automáticas.** Leer funciona
+  completamente sin conexión.
+- **Las consultas las inicias tú.** Wikipedia, Wikcionario y RAE solo se
+  consultan al pulsar el botón correspondiente.
+- **Sincronización de conocimiento cero.** Relays y servidores de blobs solo
+  reciben cifrado. La contraseña maestra no se guarda ni viaja.
+- **Los scripts del EPUB se eliminan** antes de renderizar el documento, y la CSP
+  de la aplicación es `script-src 'self'`. El iframe de lectura necesita
+  `allow-scripts` junto a `allow-same-origin` (limitación del motor): por eso
+  existe el saneado y hay que conservarlo al actualizar el motor.
+- **Capacidades acotadas.** La ventana de Tauri solo alcanza `$APPDATA/**`; no
+  hay permisos de shell ni de procesos arbitrarios.
+
+---
+
+## Requisitos
+
+| Objetivo | Necesita |
+| --- | --- |
+| Escritorio | Node.js 20+, Rust 1.90+ y las [dependencias de sistema de Tauri v2](https://tauri.app/start/prerequisites/) |
+| Paquetes Linux | `webkit2gtk4.1-devel`, `gtk3-devel`, `librsvg2-devel`, `libxdo-devel`, `openssl-devel` (nombres de Fedora) |
+| Android | JDK 21, Android SDK + build-tools, NDK 28 y `adb` |
+| Vista previa web | Solo Node.js 20+, sin toolchain de Rust |
+
+---
+
+## Instalación
+
+### Paquetes preparados (los genera el script de release en local)
+
+```bash
+npm run release:local              # AppImage x86_64 + APK ARM64, verificados
+npm run release:local -- --check   # solo informa versiones y requisitos del host
+```
+
+Los artefactos quedan en `out/releases/` con su `.sha256` al lado.
+
+### Escritorio
+
+```bash
+chmod +x Minerva_*_amd64.AppImage
+./Minerva_*_amd64.AppImage
+```
+
+### Android
+
+```bash
+adb install -r Minerva_*_arm64-v8a.apk
+```
+
+Las actualizaciones deben mantener la misma clave de firma y un `versionCode`
+mayor; si no, Android obliga a desinstalar y borra los datos.
+`npm run install:update` hace ambas actualizaciones en sitio y rechaza paquetes
+que romperían esa regla.
+
+### Desde el código
+
+```bash
+npm install
+npm run tauri dev      # aplicación de escritorio con recarga en caliente
+npm run dev            # solo el frontend, en el navegador (vista previa web)
+```
+
+---
+
+## Compilar y desarrollar
+
+| Comando | Para qué sirve |
+| --- | --- |
+| `npm run dev` | Servidor de Vite en el puerto 1420 (vista previa web) |
+| `npm run build` | `tsc` + `vite build` |
+| `npm run typecheck` | Comprobación de tipos de la app y de la configuración de pruebas |
+| `npm test` | Tipos, todas las suites del frontend y `cargo test` |
+| `npm run test:sync` | Diez suites de sync: claves, fusión, vinculación, outbox, replay, protocolo, Blossom, relay, motor, QR |
+| `npm run test:rust` | Pruebas del backend (`cargo test`) |
+| `npm run tauri dev` / `npm run tauri build` | Desarrollo y empaquetado de escritorio |
+| `npm run android:build` | APK Android para `aarch64` |
+| `npm run release:local` | AppImage + APK con verificación de versión, ABI y firma |
+| `npm run install:update` | Instala los paquetes generados en sitio, conservando datos |
+
+Las suites del frontend corren con el type stripping de Node, sin empaquetador:
+
+```bash
+node --experimental-strip-types --no-warnings src/lib/sync/keys.test.ts
+```
+
+Los scripts de humo con navegador headless están en `scripts/`
+(`smoke-reader.mjs`, `smoke-inspector.mjs`, `smoke-parity.mjs`,
+`smoke-tags.mjs`, `smoke-page-turn.mjs`, `smoke-sync.mjs`, `smoke-qr.mjs`).
+Esperan el servidor de desarrollo en el puerto 1420 y un Chrome/Chromium local.
+
+---
+
+## Dónde viven tus datos
+
+| Ruta | Contenido |
+| --- | --- |
+| `$APPDATA/minerva/minerva.db` | SQLite: libros, progreso, resaltados, notas, entidades, estanterías, marcadores, estadísticas, etiquetas, caché de consultas y estado de sync |
+| `$APPDATA/minerva/books/` | Copias locales de los EPUB importados |
+| `$APPDATA/minerva/covers/` | Portadas extraídas |
+| `$APPDATA/minerva/entities/` | Avatares de entidades |
+
+`$APPDATA` es `app_data_dir` en Tauri: `~/.local/share/minerva` en Linux,
+`~/Library/Application Support/minerva` en macOS y `%APPDATA%\minerva` en
+Windows.
+
+---
+
+## Estado y límites conocidos
+
+- Versión **1.0.5**. El frontend, sus suites y la vista previa web son las rutas
+  más ejercitadas; `scripts/build-releases.sh` produce el AppImage y el APK.
+- Las consultas al diccionario sin clave de API están limitadas por el servicio
+  público de la RAE (unas 100 peticiones al día); los resultados se cachean y se
+  puede configurar una clave de desarrollador.
+- Los marcadores y las estadísticas de lectura son locales de cada equipo y no se
+  sincronizan.
+- Los relays Nostr guardan los eventos cerca de siete días; los equipos
+  desconectados más tiempo se ponen al día con barridos bajo demanda.
+- Los EPUB con DRM no son compatibles.
+- No se incluye configuración de CI; las comprobaciones se ejecutan en local.
+
+---
+
+## Documentación
+
+| Documento | English | Español |
+| :--- | :--- | :--- |
+| Guía de usuario — instalar, leer, anotar, sincronizar, respaldos, FAQ | [user-guide.en.md](docs/user-guide.en.md) | [user-guide.es.md](docs/user-guide.es.md) |
+| Guía de desarrollo — arquitectura, modelo de datos, sync, release | [developer-guide.en.md](docs/developer-guide.en.md) | [developer-guide.es.md](docs/developer-guide.es.md) |
+| Avisos de terceros | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | — |
+| Licencia | [LICENSE](LICENSE) | — |
+
+---
+
+## Licencia
+
+Minerva se distribuye bajo la **GNU Affero General Public License v3.0**. Ver
+[LICENSE](LICENSE).
+
+El proyecto incluye componentes de paso de página adaptados de **Readest**
+(AGPL-3.0), y por eso el conjunto es AGPL-3.0, y el motor de lectura
+**Foliate-js** (MIT). Las fuentes se incluyen bajo la SIL Open Font License 1.1.
+El detalle completo está en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Si distribuyes una versión modificada, o la ofreces como servicio en red, la
+AGPL-3.0 exige poner su código fuente completo correspondiente a disposición bajo
+la misma licencia.
+
+---
+
+## Créditos
+
+- [Foliate-js](https://github.com/johnfactotum/foliate-js) de John Factotum — el
+  motor que hace posible renderizar EPUB de maquetación fluida.
+- [Readest](https://github.com/readest/readest) — los renderizadores de página
+  (curl y flip) que este proyecto adapta.
+- [Tauri](https://tauri.app), [React](https://react.dev),
+  [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com) y
+  [Tiptap](https://tiptap.dev) — la base tecnológica.
+- Wikipedia, Wikimedia Commons, Wikcionario y la API pública de la RAE — las
+  fuentes del inspector.
