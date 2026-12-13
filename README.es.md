@@ -8,7 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-blue.svg)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/Privacidad-sin%20telemetr%C3%ADa-brightgreen)](#privacidad-y-modelo-de-seguridad)
-[![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad)
+[![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
 
 **Tu biblioteca, tus notas y tu posición de lectura se quedan en tu dispositivo.**  
@@ -39,7 +39,7 @@
 - [Funciones](#funciones)
   - [Biblioteca](#biblioteca) · [Lector](#lector) · [Cuaderno](#cuaderno) · [Inspector](#inspector) · [Sincronización](#sincronización-opcional) · [Respaldo](#respaldo)
 - [Privacidad y modelo de seguridad](#privacidad-y-modelo-de-seguridad)
-- [Pruebas de seguridad](#pruebas-de-seguridad)
+- [Pruebas de seguridad](#pruebas-de-seguridad-incluidas)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Compilar y desarrollar](#compilar-y-desarrollar)
