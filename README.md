@@ -8,6 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-no%20telemetry-brightgreen)](#privacy-and-security-model)
+[![Security tests](https://img.shields.io/badge/Security%20tests-included-blue)](#security-tests)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%C2%B7%20Android-lightgrey)](#install)
 
 **Your library, your notes and your reading position stay on your device.**  
@@ -38,6 +39,7 @@
 - [Features](#features)
   - [Library](#library) · [Reader](#reader) · [Notebook](#notebook) · [Inspector](#inspector) · [Sync](#sync-optional) · [Backup](#backup)
 - [Privacy and security model](#privacy-and-security-model)
+- [Security tests](#security-tests)
 - [Requirements](#requirements)
 - [Install](#install)
 - [Build and develop](#build-and-develop)
@@ -173,6 +175,42 @@ not sell books and does not upload your library anywhere.
   sanitising step exists and must be preserved when updating the engine.
 - **Scoped capabilities.** The Tauri window can only reach `$APPDATA/**`; no
   shell or arbitrary process permissions are granted.
+
+### Security tests
+
+The project includes automated tests for security-sensitive controls. Run them
+locally with `npm test`. This describes implemented coverage; it is not a
+certification or an independent audit report.
+
+| Area | Automated coverage |
+| --- | --- |
+| Sync cryptography | Key derivation, AES-GCM authenticated encryption, decryption, wrong passwords and IV handling (`src/lib/crypto.test.ts`, `src/lib/sync/keys.test.ts`) |
+| Device pairing and protocol | Message validation, pairing, QR, replay, bounds and sync flows (`src/lib/sync/*.test.ts`) |
+| Untrusted content and work bounds | Structure of synced notes, entity marking and operation limits (`src/lib/note-text.test.ts`, `src/components/inspector/entity-marks.test.ts`) |
+| Native persistence | Rust tests for schema, migrations and storage layout (`npm run test:rust`) |
+
+### Attack scenarios and defenses
+
+This section explains which risks the current design addresses and where its
+controls live. It is not a historical list of reported and fixed
+vulnerabilities: the project does not maintain a CVE, penetration-test or
+external-audit record.
+
+| Risk or attack vector | Implemented defense | Tests or location |
+| --- | --- | --- |
+| An EPUB with JavaScript or active content trying to execute in Minerva's origin | The engine removes EPUB scripts before display. The CSP limits scripts to `'self'`; the reader iframe retains `allow-scripts` and `allow-same-origin` due to an engine constraint, making sanitisation essential. | `third_party/foliate-js/epub.js`; CSP in `src-tauri/tauri.conf.json` |
+| Book content trying to reach system files or commands | Tauri capabilities scope filesystem access to `$APPDATA/**`; shell and arbitrary process execution are not granted. The asset protocol scopes cover and entity paths. | `src-tauri/capabilities/default.json`; `src-tauri/tauri.conf.json` |
+| A relay, blob server or network observer trying to read or alter synced data | Records are encrypted with AES-256-GCM using locally derived keys. The master password is neither stored nor sent; authenticated encryption detects tampering. | `src/lib/crypto.ts`, `src/lib/sync/keys.ts` and sync tests |
+| Malformed, replayed or excessive remote messages | The protocol validates shapes and limits; the sync engine handles replay, queues and work rate. Remote notes are validated before rendering. | `src/lib/sync/protocol.ts`, `replay.ts`, `limiter.ts`, `src/lib/note-text.ts` and related suites |
+| Abuse of native functions from the Android UI | Native bridge methods are limited to theme, clipboard, backup-folder selection and permission checks; they do not expose the library. | `src-tauri/gen/android/app/src/main/java/com/minerva/app/MainActivity.kt` |
+
+Automated tests cover parts of these controls, but cannot prove that all
+vulnerabilities are absent. Minerva does not claim to have passed a penetration
+test or independent security review.
+
+Type checks and builds help catch errors but are not static security analysis.
+The project does not claim vulnerability scanner results, penetration tests or
+external audits here.
 
 ---
 

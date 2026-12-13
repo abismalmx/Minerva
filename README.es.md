@@ -8,6 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-blue.svg)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/Privacidad-sin%20telemetr%C3%ADa-brightgreen)](#privacidad-y-modelo-de-seguridad)
+[![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
 
 **Tu biblioteca, tus notas y tu posición de lectura se quedan en tu dispositivo.**  
@@ -38,6 +39,7 @@
 - [Funciones](#funciones)
   - [Biblioteca](#biblioteca) · [Lector](#lector) · [Cuaderno](#cuaderno) · [Inspector](#inspector) · [Sincronización](#sincronización-opcional) · [Respaldo](#respaldo)
 - [Privacidad y modelo de seguridad](#privacidad-y-modelo-de-seguridad)
+- [Pruebas de seguridad](#pruebas-de-seguridad)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Compilar y desarrollar](#compilar-y-desarrollar)
@@ -179,6 +181,42 @@ sube tu biblioteca a ningún sitio.
   existe el saneado y hay que conservarlo al actualizar el motor.
 - **Capacidades acotadas.** La ventana de Tauri solo alcanza `$APPDATA/**`; no
   hay permisos de shell ni de procesos arbitrarios.
+
+### Pruebas de seguridad incluidas
+
+El proyecto incluye pruebas automatizadas para controles sensibles de seguridad.
+Se ejecutan localmente con `npm test`; esta lista describe cobertura implementada,
+no una certificación ni un informe de auditoría independiente.
+
+| Área | Cobertura automatizada |
+| --- | --- |
+| Criptografía de sincronización | Derivación de claves, cifrado autenticado AES-GCM, descifrado, contraseña incorrecta y manejo de IV (`src/lib/crypto.test.ts`, `src/lib/sync/keys.test.ts`) |
+| Protocolo y vinculación entre dispositivos | Validación de mensajes, emparejamiento, QR, replay, límites y flujo de sincronización (`src/lib/sync/*.test.ts`) |
+| Contenido recibido y límites de trabajo | Estructura de notas sincronizadas, marcado de entidades y límites de operaciones (`src/lib/note-text.test.ts`, `src/components/inspector/entity-marks.test.ts`) |
+| Persistencia nativa | Pruebas Rust de esquema, migraciones y disposición de almacenamiento (`npm run test:rust`) |
+
+### Ataques contemplados y defensas
+
+Esta sección explica qué riesgos aborda el diseño actual y dónde están los
+controles. No representa un registro histórico de vulnerabilidades reportadas y
+corregidas: el proyecto no mantiene un registro de CVE, pentests ni auditorías
+externas.
+
+| Riesgo o vector | Defensa implementada | Pruebas o ubicación |
+| --- | --- | --- |
+| EPUB con JavaScript o contenido activo que intente ejecutar código en el origen de Minerva | El motor elimina scripts del EPUB antes de mostrarlo. La CSP limita scripts a `'self'`; el iframe conserva `allow-scripts` y `allow-same-origin` por una limitación del motor, por lo que el saneado es esencial. | `third_party/foliate-js/epub.js`; configuración CSP en `src-tauri/tauri.conf.json` |
+| Contenido de un libro que intente alcanzar archivos o comandos del sistema | Las capacidades Tauri limitan el sistema de archivos a `$APPDATA/**`; no se conceden permisos de shell ni ejecución arbitraria. El protocolo de assets limita las rutas de portadas y entidades. | `src-tauri/capabilities/default.json`; `src-tauri/tauri.conf.json` |
+| Relay, servidor de blobs u observador de red que intente leer o alterar datos sincronizados | Los registros se cifran con AES-256-GCM usando claves derivadas localmente. La contraseña maestra no se almacena ni se envía; la autenticación del cifrado permite detectar alteraciones. | `src/lib/crypto.ts`, `src/lib/sync/keys.ts` y pruebas de sync |
+| Mensajes remotos malformados, repetidos o excesivos | El protocolo valida formas y límites; el motor de sincronización controla replay, colas y ritmo de trabajo. Las notas remotas se validan antes de renderizarse. | `src/lib/sync/protocol.ts`, `replay.ts`, `limiter.ts`, `src/lib/note-text.ts` y suites correspondientes |
+| Abuso de funciones nativas desde la interfaz Android | Los métodos del puente nativo están limitados a tema, portapapeles, selector de carpeta de respaldo y permisos; no exponen la biblioteca. | `src-tauri/gen/android/app/src/main/java/com/minerva/app/MainActivity.kt` |
+
+Las pruebas automatizadas verifican partes de estos controles, pero no prueban
+la ausencia de todas las vulnerabilidades. No se afirma que Minerva haya pasado
+un pentest ni una revisión independiente.
+
+Las comprobaciones de tipos y compilación ayudan a detectar errores, pero no son
+un análisis estático de seguridad. El proyecto no declara aquí resultados de
+escáneres de vulnerabilidades, pentests ni auditorías externas.
 
 ---
 
