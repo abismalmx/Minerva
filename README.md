@@ -2,7 +2,7 @@
 
 <img src="docs/assets/minerva-logo.png" alt="Minerva" width="140" height="140" />
 
-# Minerva — local-first EPUB reader with a study notebook
+# Minerva — read, annotate and study your EPUBs
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -11,8 +11,8 @@
 [![Security tests](https://img.shields.io/badge/Security%20tests-included-blue)](#security-tests)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%C2%B7%20Android-lightgrey)](#install)
 
-**Your library, your notes and your reading position stay on your device.**  
-*An EPUB reader for people who study what they read.*
+**Read closely. Keep your ideas. Find every note beside the passage that inspired it.**  
+Minerva brings your EPUB library together with a study notebook for notes, quotes and concepts linked to what you read. Your library and notes stay on your device; encrypted sync between devices is optional.
 
 <p>
   <strong>English</strong> | <a href="README.es.md">Español</a>

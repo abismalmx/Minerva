@@ -2,7 +2,7 @@
 
 <img src="docs/assets/minerva-logo.png" alt="Minerva" width="140" height="140" />
 
-# Minerva — lector de EPUB local-first con cuaderno de estudio
+# Minerva — lee, anota y estudia tus EPUB
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -11,8 +11,8 @@
 [![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
 
-**Tu biblioteca, tus notas y tu posición de lectura se quedan en tu dispositivo.**  
-*Un lector de EPUB para quien estudia lo que lee.*
+**Lee con atención. Conserva tus ideas. Encuentra cada nota junto al pasaje que la inspiró.**  
+Minerva reúne tus libros EPUB y un cuaderno de estudio con notas, citas y conceptos vinculados a la lectura. Tu biblioteca y tus apuntes permanecen en tu dispositivo; la sincronización cifrada entre equipos es opcional.
 
 <p>
   <a href="README.md">English</a> | <strong>Español</strong>
