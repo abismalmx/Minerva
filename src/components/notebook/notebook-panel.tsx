@@ -19,6 +19,7 @@ import type { BookWithProgress, Highlight, Note } from "../../types";
 import { NoteCard } from "./note-card";
 import { NoteEditor } from "./note-editor";
 import { TopicsPanel } from "./topics-panel";
+import { useLanguage } from "../../lib/language";
 
 export interface Chapter {
   index: number;
@@ -191,6 +192,7 @@ export function NotebookPanel({
   focusNoteId,
   onFocusConsumed,
 }: NotebookPanelProps) {
+  const { t } = useLanguage();
   const { notes, status, save, remove } = notesState;
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -387,14 +389,14 @@ export function NotebookPanel({
       
       <div
         role="tablist"
-        aria-label="Secciones del cuaderno"
+        aria-label={t("Secciones del cuaderno")}
         className="flex gap-1 px-3 pt-3"
       >
         {(
           [
-            ["cuaderno", "Cuaderno", NotebookPen],
-            ["notas", "Notas", Highlighter],
-            ["temas", "Temas", Tags],
+            ["cuaderno", t("Cuaderno"), NotebookPen],
+            ["notas", t("Notas"), Highlighter],
+            ["temas", t("Temas"), Tags],
           ] as const
         ).map(([value, label, Icon]) => (
           <button
@@ -433,7 +435,7 @@ export function NotebookPanel({
                 : "bg-surface-raised text-ink-muted hover:text-ink",
             )}
           >
-            Todo el libro
+            {t("Todo el libro")}
           </button>
           <button
             type="button"
@@ -447,17 +449,17 @@ export function NotebookPanel({
                 : "bg-surface-raised text-ink-muted hover:text-ink",
             )}
           >
-            Capítulo actual
+            {t("Capítulo actual")}
           </button>
           <select
             value={typeof filter === "number" ? String(filter) : ""}
             onChange={(event) =>
               event.target.value === "" ? setFilter("all") : setFilter(Number(event.target.value))
             }
-            aria-label="Filtrar por capítulo"
+            aria-label={t("Filtrar por capítulo")}
             className="h-7 min-w-0 flex-1 appearance-none rounded-control border border-border-strong bg-surface px-2.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <option value="">Por capítulo…</option>
+            <option value="">{t("Por capítulo…")}</option>
             {chapters.map((chapter) => (
               <option key={chapter.index} value={chapter.index}>
                 {chapter.title}
@@ -475,8 +477,8 @@ export function NotebookPanel({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={tab === "notas" ? "Buscar en las notas" : "Buscar en el cuaderno"}
-            aria-label={tab === "notas" ? "Buscar en las notas" : "Buscar en el cuaderno"}
+            placeholder={tab === "notas" ? t("Buscar en las notas") : t("Buscar en el cuaderno")}
+            aria-label={tab === "notas" ? t("Buscar en las notas") : t("Buscar en el cuaderno")}
             className="h-9 w-full rounded-control border border-border-strong bg-surface pl-8 pr-3 text-xs outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent"
           />
         </div>
@@ -487,7 +489,7 @@ export function NotebookPanel({
         {tab === "cuaderno" && (
           <Button size="sm" onClick={() => void createNote()}>
             <Plus aria-hidden className="h-4 w-4" />
-            Nuevo apunte
+            {t("Nuevo apunte")}
           </Button>
         )}
         <Button
@@ -499,7 +501,7 @@ export function NotebookPanel({
           }
         >
           <Download aria-hidden className="h-4 w-4" />
-          Exportar
+          {t("Exportar")}
         </Button>
       </div>
 
@@ -523,7 +525,7 @@ export function NotebookPanel({
             onAnnotateHighlight={onAnnotateHighlight}
           />
         ) : status === "loading" ? (
-          <p className="px-1 py-6 text-sm text-ink-muted">Cargando notas…</p>
+          <p className="px-1 py-6 text-sm text-ink-muted">{t("Cargando notas…")}</p>
         ) : visible.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
             {tab === "notas" ? (
@@ -534,16 +536,16 @@ export function NotebookPanel({
             <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
               {tabNotes.length === 0
                 ? tab === "notas"
-                  ? "Sin notas de pasaje"
-                  : "El cuaderno está en blanco"
-                : "Nada por aquí"}
+                  ? t("Sin notas de pasaje")
+                  : t("El cuaderno está en blanco")
+                : t("Nada por aquí")}
             </p>
             <p className="max-w-56 text-xs leading-relaxed text-ink-muted">
               {tabNotes.length === 0
                 ? tab === "notas"
-                  ? "Selecciona un pasaje del libro y pulsa «Anotar», o anota sobre un resaltado: la nota quedará anclada a ese texto."
-                  : "Apuntes libres de estudio: crea uno para el libro entero o para un capítulo concreto."
-                : "Ninguna nota coincide con el filtro o la búsqueda."}
+                  ? t("Selecciona un pasaje del libro y pulsa «Anotar», o anota sobre un resaltado: la nota quedará anclada a ese texto.")
+                  : t("Apuntes libres de estudio: crea uno para el libro entero o para un capítulo concreto.")
+                : t("Ninguna nota coincide con el filtro o la búsqueda.")}
             </p>
           </div>
         ) : (

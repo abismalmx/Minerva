@@ -159,9 +159,9 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
 
-export function formatBackupDate(ms: number): string {
+export function formatBackupDate(ms: number, locale = "es-MX"): string {
   if (!Number.isFinite(ms) || ms <= 0) return "—";
-  return new Date(ms).toLocaleString("es-MX", {
+  return new Date(ms).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",

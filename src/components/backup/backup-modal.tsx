@@ -29,6 +29,7 @@ import { formatBackupDate, formatBytes } from "../../lib/backup/model";
 import type { BackupEntry } from "../../lib/backup/types";
 import { isAndroid, isTauri } from "../../lib/platform";
 import { Button } from "../ui/button";
+import { useLanguage } from "../../lib/language";
 
 interface BackupModalProps {
   open: boolean;
@@ -36,6 +37,7 @@ interface BackupModalProps {
 }
 
 export function BackupModal({ open, onClose }: BackupModalProps) {
+  const { t, language } = useLanguage();
   const state = useBackup();
   const [busy, setBusy] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<BackupEntry | null>(null);
@@ -57,7 +59,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       if (!hasAllFilesAccess()) {
         awaitingAccessRef.current = true;
         setPickError(
-          "Concede «Acceso a todos los archivos» a Minerva; al volver se abrirá el selector de carpetas.",
+          t("Concede «Acceso a todos los archivos» a Minerva; al volver se abrirá el selector de carpetas."),
         );
         requestAllFilesAccess();
         return;
@@ -76,14 +78,14 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
         setAccess(granted);
         setPickError(
           granted
-            ? "Android no deja escribir en esa carpeta (puede estar protegida o en solo lectura). Elige otra."
-            : "Android todavía no deja escribir en esa carpeta. Pulsa «Conceder acceso…» y Minerva reintentará esta misma carpeta.",
+            ? t("Android no deja escribir en esa carpeta (puede estar protegida o en solo lectura). Elige otra.")
+            : t("Android todavía no deja escribir en esa carpeta. Pulsa «Conceder acceso…» y Minerva reintentará esta misma carpeta."),
         );
         return;
       }
       if (pick.status === "unavailable") {
         setPickError(
-          "Este dispositivo no ofrece el selector de carpetas: usa una de las carpetas de la lista.",
+          t("Este dispositivo no ofrece el selector de carpetas: usa una de las carpetas de la lista."),
         );
       }
     } finally {
@@ -135,7 +137,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       const selected = await openDialog({
         directory: true,
         multiple: false,
-        title: "Elige dónde guardar el respaldo de Minerva",
+        title: t("Elige dónde guardar el respaldo de Minerva"),
       });
       if (typeof selected === "string") await useBackupRoot(selected);
     } finally {
@@ -151,16 +153,16 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Respaldo automático"
+        aria-label={t("Respaldo automático")}
         onClick={(event) => event.stopPropagation()}
         className="assemble flex max-h-[86vh] w-full max-w-md flex-col overflow-hidden border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)] [&_button]:rounded-none"
         style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
           <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
-            Respaldo
+            {t("Respaldo")}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar respaldo" title="Cerrar (Esc)">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Cerrar respaldo")} title={t("Cerrar (Esc)")}>
             <X aria-hidden className="h-4 w-4" />
           </Button>
         </div>
@@ -174,38 +176,36 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
 
           {state.message && !state.error && (
             <p role="status" className="mb-3 border border-border-subtle bg-surface-raised px-3 py-2 text-sm text-ink-muted">
-              {state.message}
+              {t(state.message)}
             </p>
           )}
 
           {restored && (
             <div className="mb-3 flex flex-col gap-2 border border-accent/40 bg-accent-soft p-3">
               <p className="text-sm text-ink">
-                Restauración aplicada. Recarga Minerva para ver la biblioteca al día.
+                {t("Restauración aplicada. Recarga Minerva para ver la biblioteca al día.")}
               </p>
-              <Button onClick={() => window.location.reload()}>Recargar Minerva</Button>
+              <Button onClick={() => window.location.reload()}>{t("Recargar Minerva")}</Button>
             </div>
           )}
 
           {!root && (
             <div className="flex flex-col gap-3">
               <p className="text-sm text-ink-muted">
-                Elige una carpeta del dispositivo donde guardar las copias. Se
-                actualizan solas tras cada cambio (notas, resaltados, entidades,
-                progreso y libros) y sobreviven a desinstalar Minerva.
+                {t("Elige una carpeta del dispositivo donde guardar las copias. Se actualizan solas tras cada cambio (notas, resaltados, entidades, progreso y libros) y sobreviven a desinstalar Minerva.")}
               </p>
 
               {isTauri && !isAndroid && (
                 <Button onClick={() => void chooseNativeFolder()} disabled={busy}>
                   <FolderOpen aria-hidden className="h-4 w-4" />
-                  {busy ? "Abriendo…" : "Elegir carpeta…"}
+                  {busy ? t("Abriendo…") : t("Elegir carpeta…")}
                 </Button>
               )}
 
               {isAndroid && androidBridge && (
                 <Button onClick={() => void chooseAndroidFolder()} disabled={picking}>
                   <FolderOpen aria-hidden className="h-4 w-4" />
-                  {picking ? "Esperando la carpeta…" : "Elegir carpeta…"}
+                  {picking ? t("Esperando la carpeta…") : t("Elegir carpeta…")}
                 </Button>
               )}
 
@@ -219,12 +219,12 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                 <div className="border border-border-subtle bg-surface-raised px-3 py-2">
                   <p className="flex items-center gap-2 text-sm text-ink">
                     <ShieldCheck aria-hidden className="h-4 w-4 text-accent" />
-                    {access ? "Acceso al almacenamiento concedido" : "Falta el acceso al almacenamiento"}
+                    {access ? t("Acceso al almacenamiento concedido") : t("Falta el acceso al almacenamiento")}
                   </p>
                   <p className="mt-1 text-[11px] text-ink-muted">
                     {access
-                      ? "Minerva ya puede escribir en las carpetas públicas del dispositivo."
-                      : "Al pulsar «Elegir carpeta…» Android pedirá este permiso primero; al concederlo se abrirá el selector de carpetas."}
+                      ? t("Minerva ya puede escribir en las carpetas públicas del dispositivo.")
+                      : t("Al pulsar «Elegir carpeta…» Android pedirá este permiso primero; al concederlo se abrirá el selector de carpetas.")}
                   </p>
                   {!access && androidBridge && (
                     <Button
@@ -232,7 +232,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                       className="mt-2"
                       onClick={() => requestAllFilesAccess()}
                     >
-                      Conceder acceso…
+                      {t("Conceder acceso…")}
                     </Button>
                   )}
                 </div>
@@ -240,7 +240,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
 
               <div className="flex flex-col gap-2">
                 <span className="text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-                  {isAndroid ? "Carpetas del dispositivo" : "Otras carpetas"}
+                  {isAndroid ? t("Carpetas del dispositivo") : t("Otras carpetas")}
                 </span>
                 {state.suggestions.map((option) => (
                   <button
@@ -252,7 +252,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-medium text-ink">{option.label}</span>
                       <span className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-                        {option.writable ? "Disponible" : "Sin permiso"}
+                        {option.writable ? t("Disponible") : t("Sin permiso")}
                       </span>
                     </span>
                     <span className="mt-0.5 block truncate font-mono text-[11px] text-ink-muted">
@@ -267,16 +267,16 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
 
               {isAndroid && !androidBridge && (
                 <p className="text-xs text-ink-muted">
-                  Esta versión no trae el selector de carpetas: concede «Acceso a todos
+                  {language === "en" ? "This version does not include a folder picker. Grant Minerva “All files access” in Settings → Apps → Minerva → Permissions, then choose one of the folders above." : <>Esta versión no trae el selector de carpetas: concede «Acceso a todos
                   los archivos» a Minerva en Ajustes → Aplicaciones → Minerva → Permisos y
-                  elige una de las carpetas de arriba.
+                  elige una de las carpetas de arriba.</>}
                 </p>
               )}
               {isAndroid && androidBridge && (
                 <p className="text-xs text-ink-muted">
-                  El orden es: conceder el acceso y, en cuanto vuelvas, elegir la carpeta.
+                  {language === "en" ? "First grant access, then choose a folder when you return. You can also tap one of the folders above to use a fixed path." : <>El orden es: conceder el acceso y, en cuanto vuelvas, elegir la carpeta.
                   También puedes tocar una de las carpetas de arriba si prefieres una ruta
-                  fija.
+                  fija.</>}
                 </p>
               )}
             </div>
@@ -287,19 +287,18 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
               <div className="border border-border-subtle bg-surface-raised px-3 py-2">
                 <p className="flex items-center gap-2 text-sm text-ink">
                   <HardDriveDownload aria-hidden className="h-4 w-4 text-accent" />
-                  {active ? "Respaldo automático activo" : "Respaldo automático en pausa"}
+                  {active ? t("Respaldo automático activo") : t("Respaldo automático en pausa")}
                 </p>
                 <p className="mt-1 break-all font-mono text-[11px] text-ink-muted">{root}</p>
                 <p className="mt-1 text-[11px] text-ink-muted">
                   {state.lastBackupAt
-                    ? `Última copia ${formatBackupDate(Date.parse(state.lastBackupAt))}`
-                    : "Aún sin copias"}
-                  {listing ? ` · ${snapshots.length} copias · ${formatBytes(listing.assetBytes)} en archivos` : ""}
+                    ? `${language === "en" ? "Last backup" : "Última copia"} ${formatBackupDate(Date.parse(state.lastBackupAt), language === "en" ? "en-US" : "es-MX")}`
+                    : t("Aún sin copias")}
+                  {listing ? ` · ${snapshots.length} ${language === "en" ? "backups" : "copias"} · ${formatBytes(listing.assetBytes)} ${language === "en" ? "of files" : "en archivos"}` : ""}
                 </p>
                 {listing && !listing.persistent && (
                   <p className="mt-1 text-[11px] text-danger">
-                    Esta carpeta se borra al desinstalar Minerva. Elige una carpeta del
-                    dispositivo para no perder las copias.
+                    {t("Esta carpeta se borra al desinstalar Minerva. Elige una carpeta del dispositivo para no perder las copias.")}
                   </p>
                 )}
               </div>
@@ -310,7 +309,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                   onClick={() => void setBackupEnabled(!active)}
                   disabled={state.running || state.restoring}
                 >
-                  {active ? "Pausar respaldo" : "Activar respaldo"}
+                  {active ? t("Pausar respaldo") : t("Activar respaldo")}
                 </Button>
                 <Button
                   variant="outline"
@@ -318,34 +317,34 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                   disabled={state.running || state.restoring}
                 >
                   <RefreshCw aria-hidden className="h-4 w-4" />
-                  {state.running ? "Guardando…" : "Respaldar ahora"}
+                  {state.running ? t("Guardando…") : t("Respaldar ahora")}
                 </Button>
                 <Button variant="ghost" onClick={() => void refreshBackup()}>
-                  Actualizar lista
+                  {t("Actualizar lista")}
                 </Button>
                 {isTauri && !isAndroid && (
                   <Button variant="ghost" onClick={() => void chooseNativeFolder()} disabled={busy}>
-                    Cambiar carpeta
+                  {t("Cambiar carpeta")}
                   </Button>
                 )}
                 {isAndroid && androidBridge && (
                   <Button variant="ghost" onClick={() => void chooseAndroidFolder()} disabled={picking}>
-                    Cambiar carpeta
+                  {t("Cambiar carpeta")}
                   </Button>
                 )}
               </div>
 
               <div className="flex flex-col gap-2">
                 <span className="text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-                  Copias guardadas
+                  {t("Copias guardadas")}
                 </span>
                 <p className="text-[11px] leading-relaxed text-ink-muted">
-                  Las automáticas se conservan unas 30: la más nueva de cada medio día
+                  {language === "en" ? "About 30 automatic backups are kept: the newest every 12 hours for the last three days, then one per day for a month. Backups created with “Back up now” are never rotated." : <>Las automáticas se conservan unas 30: la más nueva de cada medio día
                   en los últimos tres días y una por día hasta el mes. Las de «Respaldar
-                  ahora» no se reciclan nunca.
+                  ahora» no se reciclan nunca.</>}
                 </p>
                 {snapshots.length === 0 && (
-                  <p className="text-sm text-ink-muted">Todavía no hay copias en esta carpeta.</p>
+                  <p className="text-sm text-ink-muted">{t("Todavía no hay copias en esta carpeta.")}</p>
                 )}
                 {snapshots.map((entry) => (
                   <div
@@ -354,7 +353,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-sm text-ink">
-                        {formatBackupDate(entry.modifiedMs)}
+                        {formatBackupDate(entry.modifiedMs, language === "en" ? "en-US" : "es-MX")}
                       </span>
                       <span className="block font-mono text-[11px] text-ink-muted">
                         {formatBytes(entry.bytes)} · {entry.name}
@@ -370,7 +369,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                         className="inline-flex h-7 items-center gap-1 px-2 text-[11px] text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
                       >
                         <RotateCcw aria-hidden className="h-3 w-3" />
-                        Restaurar
+                        {t("Restaurar")}
                       </button>
                       <button
                         type="button"
@@ -379,7 +378,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                           setPendingDelete(entry);
                         }}
                         className="inline-flex h-7 items-center gap-1 px-2 text-[11px] text-ink-muted transition-colors hover:bg-danger/10 hover:text-danger"
-                        aria-label={`Borrar la copia ${entry.name}`}
+                        aria-label={`${language === "en" ? "Delete backup" : "Borrar la copia"} ${entry.name}`}
                       >
                         <Trash2 aria-hidden className="h-3 w-3" />
                       </button>
@@ -391,9 +390,10 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
               {pendingRestore && (
                 <div className="border border-accent/40 bg-accent-soft p-3">
                   <p className="text-sm text-ink">
-                    Restaurar la copia del {formatBackupDate(pendingRestore.modifiedMs)}.
-                    Se mezcla con lo que ya tienes: no se borra nada que sea más
-                    reciente en este dispositivo.
+                    {language === "en" ? "Restore the backup from" : "Restaurar la copia del"} {formatBackupDate(pendingRestore.modifiedMs, language === "en" ? "en-US" : "es-MX")}.
+                    {language === "en" ? " It will be merged with your existing data; nothing newer on this device will be deleted." :
+                    <>Se mezcla con lo que ya tienes: no se borra nada que sea más
+                    reciente en este dispositivo.</>}
                   </p>
                   <div className="mt-2 flex gap-2">
                     <Button
@@ -406,10 +406,10 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                       }}
                       disabled={state.restoring}
                     >
-                      {state.restoring ? "Restaurando…" : "Restaurar ahora"}
+                      {state.restoring ? t("Restaurando…") : t("Restaurar ahora")}
                     </Button>
                     <Button variant="ghost" onClick={() => setPendingRestore(null)}>
-                      Cancelar
+                      {t("Cancelar")}
                     </Button>
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
               {pendingDelete && (
                 <div className="border border-danger/40 bg-danger/10 p-3">
                   <p className="text-sm text-danger">
-                    ¿Borrar la copia del {formatBackupDate(pendingDelete.modifiedMs)}?
+                    {language === "en" ? "Delete the backup from" : "¿Borrar la copia del"} {formatBackupDate(pendingDelete.modifiedMs, language === "en" ? "en-US" : "es-MX")}?
                   </p>
                   <div className="mt-2 flex gap-2">
                     <Button
@@ -428,10 +428,10 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                         void deleteBackup(entry.name);
                       }}
                     >
-                      Borrar copia
+                      {t("Borrar copia")}
                     </Button>
                     <Button variant="ghost" onClick={() => setPendingDelete(null)}>
-                      Cancelar
+                      {t("Cancelar")}
                     </Button>
                   </div>
                 </div>

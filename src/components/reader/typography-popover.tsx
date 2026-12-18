@@ -1,6 +1,7 @@
 /** Controles de tipografía y modo de lectura (contenido del popover «Aa»). */
 import { READER_LIMITS, type ReaderSettings } from "../../lib/reader-settings";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 export interface TypographyPopoverProps {
   settings: ReaderSettings;
@@ -135,24 +136,25 @@ function Slider({
 }
 
 export function TypographyPopover({ settings, onChange, editBookSettings, onEditBookSettings, hasBookSettings, onResetBookSettings, focusMode, onToggleFocus }: TypographyPopoverProps) {
+  const { t } = useLanguage();
   return (
     <div className="flex w-full flex-col gap-4">
       <Segmented
-        label="Ajustes de composición"
+        label={t("Ajustes de composición")}
         value={editBookSettings ? "book" : "all"}
-        options={[{ value: "all", label: "Todos los libros" }, { value: "book", label: "Solo este libro" }]}
+        options={[{ value: "all", label: t("Todos los libros") }, { value: "book", label: t("Solo este libro") }]}
         onChange={(scope) => onEditBookSettings(scope === "book")}
       />
       {editBookSettings && hasBookSettings && (
         <button type="button" className="self-start text-sm text-accent underline" onClick={onResetBookSettings}>
-          Volver a los ajustes generales
+          {t("Volver a los ajustes generales")}
         </button>
       )}
       <div className="flex flex-col gap-1.5">
         <span className="font-mono text-[11px] uppercase tracking-wide text-ink-muted">
-          Fuente
+          {t("Fuente")}
         </span>
-        <div role="group" aria-label="Fuente" className="grid grid-cols-2 gap-1.5">
+        <div role="group" aria-label={t("Fuente")} className="grid grid-cols-2 gap-1.5">
           {(
             [
               { value: "serif", label: "Literata", sample: "Aa", stack: '"Literata", Georgia, serif' },
@@ -167,7 +169,7 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
               type="button"
               onClick={() => onChange({ font: option.value })}
               aria-pressed={settings.font === option.value}
-              title={option.value === "original" ? "Usa la tipografía original del EPUB" : undefined}
+              title={option.value === "original" ? t("Usa la tipografía original del EPUB") : undefined}
               className={cn(
                 "flex flex-col items-start gap-0.5 rounded-control border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 settings.font === option.value
@@ -184,57 +186,83 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
         </div>
       </div>
       <Segmented<ReaderSettings["fontScope"]>
-        label="Aplicar la fuente a"
+        label={t("Aplicar la fuente a")}
         value={settings.fontScope}
         disabled={settings.font === "original"}
-        options={[{ value: "body", label: "Cuerpo" }, { value: "all", label: "Cuerpo y títulos" }]}
+        options={[{ value: "body", label: t("Cuerpo") }, { value: "all", label: t("Cuerpo y títulos") }]}
         onChange={(fontScope) => onChange({ fontScope })}
       />
       <Segmented<ReaderSettings["textWidth"]>
-        label="Ancho del texto"
+        label={t("Ancho del texto")}
         value={settings.textWidth}
-        options={[{ value: "narrow", label: "Estrecho" }, { value: "current", label: "Actual" }, { value: "wide", label: "Amplio" }]}
+        options={[{ value: "narrow", label: t("Estrecho") }, { value: "current", label: t("Actual") }, { value: "wide", label: t("Amplio") }]}
         onChange={(textWidth) => onChange({ textWidth })}
       />
+      <section className="flex flex-col gap-3 border-t border-border-subtle pt-4" aria-label={t("Panel de notas y cuaderno")}>
+        <h3 className="font-display text-xs font-bold uppercase tracking-wide text-ink">
+          {t("Panel de notas y cuaderno")}
+        </h3>
+        <Slider
+          label={t("Ancho de la pestaña lateral")}
+          value={settings.notebookPanelWidth}
+          display={`${settings.notebookPanelWidth} px`}
+          min={READER_LIMITS.notebookPanelWidth.min}
+          max={READER_LIMITS.notebookPanelWidth.max}
+          step={20}
+          onChange={(notebookPanelWidth) => onChange({ notebookPanelWidth })}
+        />
+        <Slider
+          label={t("Largo visible de la cita")}
+          value={settings.notebookQuoteHeight}
+          display={`${settings.notebookQuoteHeight} px`}
+          min={READER_LIMITS.notebookQuoteHeight.min}
+          max={READER_LIMITS.notebookQuoteHeight.max}
+          step={12}
+          onChange={(notebookQuoteHeight) => onChange({ notebookQuoteHeight })}
+        />
+        <p className="text-xs leading-relaxed text-ink-muted">
+          {t("El ancho cambia la pestaña lateral; el largo controla cuánto texto citado se muestra arriba de la nota. Los cambios se guardan automáticamente.")}
+        </p>
+      </section>
       <Segmented<ReaderSettings["columns"]>
-        label="Páginas visibles"
+        label={t("Páginas visibles")}
         value={settings.columns}
         disabled={settings.mode === "scroll"}
-        options={[{ value: "auto", label: "Automático" }, { value: "single", label: "Una página" }]}
+        options={[{ value: "auto", label: t("Automático") }, { value: "single", label: t("Una página") }]}
         onChange={(columns) => onChange({ columns })}
       />
-      <Toggle label="Páginas restantes del capítulo" checked={settings.chapterRemaining}
+      <Toggle label={t("Páginas restantes del capítulo")} checked={settings.chapterRemaining}
         onChange={(chapterRemaining) => onChange({ chapterRemaining })} />
       <Segmented
-        label="Modo"
+        label={t("Modo")}
         value={settings.mode}
         options={[
-          { value: "paginated", label: "Paginado" },
-          { value: "scroll", label: "Continuo" },
+          { value: "paginated", label: t("Paginado") },
+          { value: "scroll", label: t("Continuo") },
         ]}
         onChange={(mode) => onChange({ mode })}
       />
       <Toggle
-        label="Zonas de paso"
+        label={t("Zonas de paso")}
         checked={settings.tapZones}
         onChange={(tapZones) => onChange({ tapZones })}
       />
       <Segmented
-        label="Justificación"
+        label={t("Justificación")}
         value={settings.justify ? "justify" : "left"}
         options={[
-          { value: "justify", label: "Justificado" },
-          { value: "left", label: "A bandera" },
+          { value: "justify", label: t("Justificado") },
+          { value: "left", label: t("A bandera") },
         ]}
         onChange={(value) => onChange({ justify: value === "justify" })}
       />
       <Toggle
-        label="Guionado"
+        label={t("Guionado")}
         checked={settings.hyphens}
         onChange={(hyphens) => onChange({ hyphens })}
       />
       <Slider
-        label="Espacio entre párrafos"
+        label={t("Espacio entre párrafos")}
         value={settings.paragraphSpacing}
         display={`${settings.paragraphSpacing.toFixed(1)} em`}
         min={READER_LIMITS.paragraphSpacing.min}
@@ -243,7 +271,7 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
         onChange={(paragraphSpacing) => onChange({ paragraphSpacing })}
       />
       <Slider
-        label="Espacio entre letras"
+        label={t("Espacio entre letras")}
         value={settings.letterSpacing}
         display={`${settings.letterSpacing.toFixed(2)} em`}
         min={READER_LIMITS.letterSpacing.min}
@@ -252,27 +280,27 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
         onChange={(letterSpacing) => onChange({ letterSpacing })}
       />
       <Toggle
-        label="Números de página"
+        label={t("Números de página")}
         checked={settings.footerPages}
         onChange={(footerPages) => onChange({ footerPages })}
       />
       <Segmented
-        label="Ayuda de foco"
+        label={t("Ayuda de foco")}
         value={settings.focusAid}
         options={[
-          { value: "none", label: "Ninguna" },
-          { value: "ruler", label: "Regla" },
-          { value: "paragraph", label: "Párrafo" },
+          { value: "none", label: t("Ninguna") },
+          { value: "ruler", label: t("Regla") },
+          { value: "paragraph", label: t("Párrafo") },
         ]}
         onChange={(focusAid) => onChange({ focusAid })}
       />
       <Toggle
-        label="Modo concentración"
+        label={t("Modo concentración")}
         checked={focusMode}
         onChange={onToggleFocus}
       />
       <Slider
-        label="Tamaño"
+        label={t("Tamaño")}
         value={settings.fontSize}
         display={`${settings.fontSize} px`}
         min={READER_LIMITS.fontSize.min}
@@ -281,7 +309,7 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
         onChange={(fontSize) => onChange({ fontSize })}
       />
       <Slider
-        label="Interlineado"
+        label={t("Interlineado")}
         value={settings.lineHeight}
         display={settings.lineHeight.toFixed(2)}
         min={READER_LIMITS.lineHeight.min}
@@ -290,7 +318,7 @@ export function TypographyPopover({ settings, onChange, editBookSettings, onEdit
         onChange={(lineHeight) => onChange({ lineHeight })}
       />
       <Slider
-        label="Márgenes"
+        label={t("Márgenes")}
         value={settings.margin}
         display={`${settings.margin} px`}
         min={READER_LIMITS.margin.min}
