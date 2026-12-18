@@ -11,6 +11,7 @@ import { LookupSettings } from "./lookup-settings";
 import type { EntitiesStatus } from "../../hooks/useEntities";
 import { avatarSrc, cn } from "../../lib/utils";
 import { ENTITY_TYPES, type BookWithProgress, type Entity, type EntityType } from "../../types";
+import { useLanguage } from "../../lib/language";
 
 const TYPE_LABELS: Record<EntityType, string> = {
   character: "Personajes",
@@ -52,6 +53,7 @@ export function InspectorPanel({
   onFocusConsumed,
   onOpenArticle,
 }: InspectorPanelProps) {
+  const { t, language } = useLanguage();
   const [mode, setMode] = useState<Mode>({ t: "gallery" });
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<EntityType | "all">("all");
@@ -111,18 +113,18 @@ export function InspectorPanel({
           <button
             type="button"
             onClick={() => setMode({ t: "gallery" })}
-            aria-label="Volver a la galería"
+            aria-label={t("Volver a la galería")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
           >
             <ArrowLeft aria-hidden className="h-4 w-4" />
           </button>
           <span className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-            Consulta bajo demanda
+            {t("Consulta bajo demanda")}
           </span>
         </div>
         <LookupResult
           request={mode.request}
-          lang={book.language ?? "es"}
+          lang={language}
           onSaveEntity={(seed) => void createEntity(seed)}
           onRequery={(request) => setMode({ t: "lookup", request })}
           onOpenArticle={(title) => onOpenArticle(title, null)}
@@ -138,13 +140,13 @@ export function InspectorPanel({
           <button
             type="button"
             onClick={() => setMode({ t: "gallery" })}
-            aria-label="Volver a la galería"
+            aria-label={t("Volver a la galería")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
           >
             <ArrowLeft aria-hidden className="h-4 w-4" />
           </button>
           <span className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-            Ajustes
+            {t("Ajustes")}
           </span>
         </div>
         <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
@@ -186,8 +188,8 @@ export function InspectorPanel({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar entidad o alias"
-            aria-label="Buscar entidad o alias"
+            placeholder={t("Buscar entidad o alias")}
+            aria-label={t("Buscar entidad o alias")}
             className="h-9 w-full rounded-control border border-border-strong bg-surface pl-8 pr-3 text-xs outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent"
           />
         </div>
@@ -203,7 +205,7 @@ export function InspectorPanel({
                 : "bg-surface-raised text-ink-muted hover:text-ink",
             )}
           >
-            Todos
+            {t("Todos")}
           </button>
           {ENTITY_TYPES.map((type) => (
             <button
@@ -218,7 +220,7 @@ export function InspectorPanel({
                   : "bg-surface-raised text-ink-muted hover:text-ink",
               )}
             >
-              {TYPE_LABELS[type]}
+              {t(TYPE_LABELS[type])}
             </button>
           ))}
         </div>
@@ -226,7 +228,7 @@ export function InspectorPanel({
 
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-3">
         {status === "loading" ? (
-          <p className="px-1 py-6 text-sm text-ink-muted">Cargando entidades…</p>
+          <p className="px-1 py-6 text-sm text-ink-muted">{t("Cargando entidades…")}</p>
         ) : visible.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
             <img
@@ -236,12 +238,12 @@ export function InspectorPanel({
               className="h-12 w-12 object-contain"
             />
             <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
-              {entities.length === 0 ? "Sin entidades aún" : "Nada por aquí"}
+              {t(entities.length === 0 ? "Sin entidades aún" : "Nada por aquí")}
             </p>
             <p className="max-w-56 text-xs leading-relaxed text-ink-muted">
               {entities.length === 0
-                ? "Selecciona un nombre o concepto en el texto y pulsa «Guardar»: el libro se irá poblando de caras y ideas."
-                : "Ninguna entidad coincide con el filtro o la búsqueda."}
+                ? t("Selecciona un nombre o concepto en el texto y pulsa «Guardar»: el libro se irá poblando de caras y ideas.")
+                : t("Ninguna entidad coincide con el filtro o la búsqueda.")}
             </p>
           </div>
         ) : (
@@ -263,7 +265,7 @@ export function InspectorPanel({
                   {avatar ? (
                     <img
                       src={avatar}
-                      alt={`Avatar de ${entity.name}`}
+                      alt={`${t("Avatar")} ${entity.name}`}
                       className="aspect-square w-full rounded-control object-cover"
                     />
                   ) : (
@@ -278,7 +280,7 @@ export function InspectorPanel({
                     {entity.name}
                   </span>
                   <span className="font-mono text-[9px] uppercase tracking-wide text-ink-muted">
-                    {TYPE_LABELS[entity.entityType]}
+                    {t(TYPE_LABELS[entity.entityType])}
                   </span>
                 </button>
               );
@@ -294,7 +296,7 @@ export function InspectorPanel({
           className="inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[11px] text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
         >
           <Settings2 aria-hidden className="h-3.5 w-3.5" />
-          Ajustes de consulta (clave RAE)
+          {t("Ajustes de consulta (clave RAE)")}
         </button>
       </div>
     </div>

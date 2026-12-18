@@ -75,6 +75,9 @@ ${originalFont ? "" : readerFontFaces(settings.font)}
 html {
   background: ${canvas};
   color: ${ink};
+  /* Algunos EPUB ponen font-size: 1em en una clase aplicada al propio
+     <html>; su especificidad puede neutralizar el tamaño del lector. */
+  font-size: ${settings.fontSize}px !important;
   -webkit-text-size-adjust: 100%;
   -webkit-touch-callout: none;
   /* Permite pellizcar para zoom, pero evita el zoom por doble toque: las
@@ -100,7 +103,9 @@ body {
   -webkit-touch-callout: none;
   touch-action: manipulation;
   ${originalFont || settings.fontScope === "body" ? "" : `font-family: ${FONT_STACKS[settings.font]};`}
-  font-size: ${settings.fontSize}px;
+  /* EPUB de Calibre suelen definir .calibre1 { font-size: 1em } en body.
+     El tamaño del lector debe ganar, manteniendo proporciones en em. */
+  font-size: ${settings.fontSize}px !important;
   line-height: ${settings.lineHeight};
   letter-spacing: ${settings.letterSpacing}em;
   color: ${ink};
@@ -159,6 +164,16 @@ h2 { font-size: 1.3em; text-align: center; }
 h3 { font-size: 1.1em; }
 h4, h5, h6 { font-size: 1em; }
 a { color: ${accent}; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+/* Los EPUB no siempre declaran las referencias como epub:type="noteref":
+   algunos usan roles ARIA, clases de Calibre, enlaces con fragmento o enlaces
+   dentro de un superíndice. El texto puede ser "3" o "[3]"; el color depende
+   de la estructura/enlace, no del contenido visible del marcador. */
+a[epub\\:type~="noteref"], a[epub\\:type~="biblioref"], a[epub\\:type~="glossref"],
+a[role~="doc-noteref"], a[role~="doc-biblioref"], a[role~="doc-glossref"],
+a.footnote-ref, a[href*="#"], sup a, a sup {
+  color: ${accent} !important;
+  text-decoration-color: ${accent};
+}
 blockquote {
   border-inline-start: 2px solid ${foil};
   color: ${inkMuted};

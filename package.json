@@ -1,7 +1,7 @@
 {
   "name": "minerva",
   "private": true,
-  "version": "1.0.7",
+  "version": "1.0.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "android:dev": "tauri android dev",
     "android:build": "tauri android build --target aarch64",
     "release:local": "bash scripts/build-releases.sh",
+    "release:both": "bash scripts/build-releases.sh all",
     "install:update": "bash scripts/install-update.sh",
     "test:crypto": "node --experimental-strip-types --no-warnings src/lib/crypto.test.ts",
     "test:notes": "node --experimental-strip-types --no-warnings src/lib/note-markdown.test.ts",

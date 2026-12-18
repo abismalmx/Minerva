@@ -4,6 +4,7 @@ interface MinervaNativeBridge {
   setTheme(canvasColor: string, dark: boolean): void;
   setReaderMode(active: boolean): void;
   readClipboard(): string;
+  readClipboardImage?(): string;
   writeClipboard(text: string): void;
   /** Android 11+: «Acceso a todos los archivos» concedido. */
   hasAllFilesAccess?(): boolean;

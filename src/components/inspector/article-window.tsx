@@ -10,6 +10,7 @@ import { ArrowLeft, ExternalLink, Link2, UserPlus, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { fetchArticle, type Article } from "../../lib/article";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 export interface ArticleRequest {
   title: string;
@@ -55,6 +56,7 @@ export function ArticleWindow({
   onExpandConcept,
   onOpenExternal,
 }: ArticleWindowProps) {
+  const { t } = useLanguage();
   const [stack, setStack] = useState<ArticleRequest[]>([request]);
   const current = stack[stack.length - 1];
   const [article, setArticle] = useState<Article | null>(null);
@@ -129,7 +131,7 @@ export function ArticleWindow({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`Artículo: ${current.title}`}
+        aria-label={`${t("Artículo")}: ${current.title}`}
         className="assemble relative flex h-full max-h-[860px] w-full max-w-3xl flex-col overflow-hidden rounded-panel border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)]"
         style={{ "--assemble-from": "translateY(16px)" } as React.CSSProperties}
       >
@@ -138,7 +140,7 @@ export function ArticleWindow({
             <button
               type="button"
               onClick={() => setStack((prev) => prev.slice(0, -1))}
-              aria-label="Volver al artículo anterior"
+              aria-label={t("Volver al artículo anterior")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
             >
               <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -156,12 +158,12 @@ export function ArticleWindow({
             variant="ghost"
             size="icon"
             onClick={() => onOpenExternal(pageUrl)}
-            aria-label="Abrir en el navegador"
-            title="Abrir en el navegador"
+            aria-label={t("Abrir en el navegador")}
+            title={t("Abrir en el navegador")}
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar artículo" title="Cerrar (Esc)">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Cerrar artículo")} title={t("Cerrar (Esc)")}>
             <X aria-hidden className="h-4 w-4" />
           </Button>
         </div>
@@ -174,7 +176,7 @@ export function ArticleWindow({
           className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-5 md:p-7"
         >
           {loading ? (
-            <p className="py-10 text-center text-sm text-ink-muted">Cargando artículo…</p>
+            <p className="py-10 text-center text-sm text-ink-muted">{t("Cargando artículo…")}</p>
           ) : error ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
               <p className="max-w-sm text-sm leading-relaxed text-ink">{error}</p>
@@ -189,13 +191,13 @@ export function ArticleWindow({
         </div>
 
         <p className="border-t border-border-subtle px-4 py-2 font-mono text-[10px] text-ink-muted">
-          Selecciona texto del artículo para guardarlo como entidad o ampliar el concepto.
+          {t("Selecciona texto del artículo para guardarlo como entidad o ampliar el concepto.")}
         </p>
 
         {popup && (
           <div
             role="toolbar"
-            aria-label="Acciones sobre la selección del artículo"
+            aria-label={t("Acciones sobre la selección del artículo")}
             className="absolute z-10 flex -translate-x-1/2 -translate-y-full items-center gap-1 rounded-control border border-border-strong bg-surface-raised p-1 shadow-[0_8px_24px_-8px_var(--minerva-shadow)]"
             style={{ left: popup.x, top: popup.y - 8 }}
           >
@@ -224,7 +226,7 @@ export function ArticleWindow({
               )}
             >
               <Link2 aria-hidden className="h-3.5 w-3.5" />
-              {request.entityId ? "Ampliar concepto" : "Guardar en el concepto"}
+              {request.entityId ? t("Ampliar concepto") : t("Guardar en el concepto")}
             </button>
           </div>
         )}

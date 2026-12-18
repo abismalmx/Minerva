@@ -69,6 +69,11 @@ function renderBlock(node: JSONContent, indent: string): string {
     }
     case "horizontalRule":
       return "---";
+    case "image": {
+      const src = typeof node.attrs?.src === "string" ? node.attrs.src : "";
+      const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "Imagen";
+      return src ? `![${alt}](${src})` : "[Imagen]";
+    }
     default:
       return node.content ? renderBlocks(node.content, indent) : "";
   }

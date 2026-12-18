@@ -2,7 +2,8 @@
 set -euo pipefail
 
 usage() {
-  printf 'Uso: npm run release:local -- [all|appimage|apk|--check]\n'
+  printf 'Uso: npm run release:both  (AppImage + APK)\n'
+  printf '     npm run release:local -- [all|appimage|apk|--check]\n'
 }
 
 fail() {
@@ -100,6 +101,17 @@ if [[ "$target" == --check ]]; then
 fi
 
 if [[ "$target" != apk ]]; then
+  appimage_runtime="$cache/appimage-runtime-x86_64"
+  runtime_sha256=617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46
+  if [[ ! -s "$appimage_runtime" ]]; then
+    command -v curl >/dev/null || fail "Falta curl para descargar el runtime de AppImage."
+    curl -fL --retry 2 --connect-timeout 15 \
+      https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 \
+      -o "$appimage_runtime.tmp"
+    printf '%s  %s\n' "$runtime_sha256" "$appimage_runtime.tmp" | sha256sum -c - >/dev/null || fail "La suma del runtime de AppImage no coincide."
+    mv -f -- "$appimage_runtime.tmp" "$appimage_runtime"
+  fi
+  printf '%s  %s\n' "$runtime_sha256" "$appimage_runtime" | sha256sum -c - >/dev/null || fail "La suma del runtime de AppImage no coincide."
   [[ $(uname -m) == x86_64 ]] || fail "El AppImage requiere un host Linux x86_64."
   command -v rsync >/dev/null || fail "Falta rsync."
   command -v podman >/dev/null || fail "Falta Podman."
@@ -170,11 +182,64 @@ publish() {
   local staged=$1 name=$2
   mv -f -- "$staged" "$output/$name"
   ( cd "$output" && sha256sum -- "$name" >"$name.sha256" )
+  if [[ -d "$root/github/.git" ]]; then
+    mkdir -p "$root/github/out/releases"
+    cp -f -- "$output/$name" "$output/$name.sha256" "$root/github/out/releases/"
+  fi
   printf 'SHA-256 %s  %s\n' "$(cut -d' ' -f1 "$output/$name.sha256")" "$output/$name"
+}
+
+# El clon GitHub anidado conserva su historial, pero recibe el mismo código y
+# configuración que se empaquetan desde este directorio.
+sync_github_source() {
+  local destination="$root/github"
+  [[ -d "$destination/.git" ]] || return 0
+  rsync -a --delete "$root/src/" "$destination/src/"
+  rsync -a --delete "$root/src-tauri/src/" "$destination/src-tauri/src/"
+  rsync -a --delete "$root/src-tauri/capabilities/" "$destination/src-tauri/capabilities/"
+  rsync -a --delete "$root/public/" "$destination/public/"
+  rsync -a --delete "$root/src-tauri/icons/" "$destination/src-tauri/icons/"
+  cp -f -- "$root/package.json" "$root/package-lock.json" "$root/index.html" "$destination/"
+  cp -f -- "$root/src-tauri/Cargo.toml" "$root/src-tauri/Cargo.lock" "$root/src-tauri/tauri.conf.json" "$destination/src-tauri/"
+  for file in vite.config.ts tsconfig.json tsconfig.test.json; do
+    [[ ! -f "$root/$file" ]] || cp -f -- "$root/$file" "$destination/$file"
+  done
+  cp -f -- "$root/scripts/build-releases.sh" "$destination/scripts/build-releases.sh"
+  printf 'Código sincronizado en %s\n' "$destination"
 }
 
 printf '\n== Interfaz compartida ==\n'
 npm run build
+
+# Android requiere que versionCode aumente incluso cuando se reconstruye la
+# misma versionName para corregir un paquete ya publicado.
+if [[ "$target" != appimage ]]; then
+  android_config="src-tauri/tauri.conf.json"
+  previous_code=0
+  shopt -s nullglob
+  previous_apks=("$output"/Minerva_*_arm64-v8a.apk)
+  if (( ${#previous_apks[@]} )); then
+    previous=$(printf '%s\n' "${previous_apks[@]}" | sort -V | tail -n 1)
+    previous_code=$("$aapt2" dump badging "$previous" | sed -n "s/.*versionCode='\\([0-9]*\\)'.*/\\1/p" | head -n 1)
+  fi
+  if [[ -z "$previous_code" || "$previous_code" == 0 ]]; then
+    next_code=$(node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); console.log(major * 1000000 + minor * 1000 + patch)' "$version")
+  else
+    next_code=$((previous_code + 1))
+  fi
+  node - "$android_config" "$next_code" <<'NODE'
+const fs = require("node:fs");
+const [file, code] = process.argv.slice(2);
+const config = JSON.parse(fs.readFileSync(file, "utf8"));
+config.bundle ??= {};
+config.bundle.android ??= {};
+config.bundle.android.versionCode = Number(code);
+fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+NODE
+  printf 'Android versionName %s, versionCode %s\n' "$version" "$next_code"
+fi
+
+sync_github_source
 
 if [[ "$target" != apk ]]; then
   printf '\n== AppImage x86_64 ==\n'
@@ -186,8 +251,10 @@ if [[ "$target" != apk ]]; then
   rsync -a --delete --exclude=/target/ --exclude=/gen/ src-tauri/ "$linux/src-tauri/"
 
   podman run --rm --pull=never --userns=keep-id --cap-drop=all \
-    --security-opt=no-new-privileges -v "$linux:/work:Z" -w /work \
+    --security-opt=no-new-privileges -v "$linux:/work:Z" \
+    -v "$appimage_runtime:/work/appimage-runtime:ro,Z" -w /work \
     -e HOME=/work/home -e CARGO_HOME=/work/cargo \
+    -e APPIMAGETOOL_RUNTIME_FILE=/work/appimage-runtime \
     -e "CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3}" -e APPIMAGE_EXTRACT_AND_RUN=1 \
     "$linux_image" npm run tauri -- build --ci --bundles appimage --config "$config"
 

@@ -99,6 +99,9 @@ export function notePreviewText(doc: JSONContent): string {
       }
       case "horizontalRule":
         return;
+      case "image":
+        blocks.push("Imagen adjunta");
+        return;
       case "text": {
         // Un text suelto fuera de un párrafo (JSON remoto raro) se conserva.
         const text = normalizeBlock(node.text ?? "");

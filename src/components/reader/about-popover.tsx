@@ -15,6 +15,7 @@ import type { ReadingStats } from "../../types";
 import { cn } from "../../lib/utils";
 import { isTauri } from "../../hooks/useLibrary";
 import type { BookWithProgress } from "../../types";
+import { useLanguage } from "../../lib/language";
 
 export interface AboutPopoverProps {
   book: BookWithProgress;
@@ -24,6 +25,7 @@ export interface AboutPopoverProps {
 }
 
 export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverProps) {
+  const { t } = useLanguage();
   const coverUrl = useCoverUrl(book);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const [reading, setReading] = useState<ReadingStats | null>(null);
@@ -58,8 +60,8 @@ export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverPr
 
   async function handleDelete() {
     const confirmed = await ask(
-      `¿Eliminar «${book.title}» de tu biblioteca? Se borrarán también sus notas, resaltados y entidades.`,
-      { title: "Eliminar libro", kind: "warning" },
+      t(`¿Eliminar «${book.title}» de tu biblioteca? Se borrarán también sus notas, resaltados y entidades.`),
+      { title: t("Eliminar libro"), kind: "warning" },
     );
     if (confirmed) await onDelete(book);
   }
@@ -81,7 +83,7 @@ export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverPr
           {book.title}
         </h3>
         <p className="mt-1 text-xs text-ink-muted">
-          {book.author ?? "Autor desconocido"}
+          {book.author ?? t("Autor desconocido")}
         </p>
       </div>
 
@@ -105,12 +107,12 @@ export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverPr
               {showFullDescription ? (
                 <>
                   <ChevronUp aria-hidden className="h-3 w-3" />
-                  Mostrar menos
+                  {t("Mostrar menos")}
                 </>
               ) : (
                 <>
                   <ChevronDown aria-hidden className="h-3 w-3" />
-                  Mostrar más
+                  {t("Mostrar más")}
                 </>
               )}
             </button>
@@ -119,25 +121,25 @@ export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverPr
       )}
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-border-subtle pt-3 text-xs">
-        <dt className="text-ink-muted">Tamaño</dt>
+        <dt className="text-ink-muted">{t("Tamaño")}</dt>
         <dd className="text-right font-mono tabular-nums">{formatSize(book.fileSizeBytes)}</dd>
-        <dt className="text-ink-muted">Capítulos</dt>
+        <dt className="text-ink-muted">{t("Capítulos")}</dt>
         <dd className="text-right font-mono tabular-nums">{book.totalChapters}</dd>
-        <dt className="text-ink-muted">Idioma</dt>
+        <dt className="text-ink-muted">{t("Idioma")}</dt>
         <dd className="text-right font-mono uppercase">{book.language ?? "—"}</dd>
-        <dt className="text-ink-muted">Añadido</dt>
+        <dt className="text-ink-muted">{t("Añadido")}</dt>
         <dd className="text-right font-mono tabular-nums">{formatDate(book.createdAt)}</dd>
       </dl>
 
       {reading && reading.totalSeconds > 0 && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-border-subtle pt-3 text-xs">
-          <dt className="text-ink-muted">Tiempo leído</dt>
+          <dt className="text-ink-muted">{t("Tiempo leído")}</dt>
           <dd className="text-right font-mono tabular-nums">{formatDuration(reading.totalSeconds)}</dd>
-          <dt className="text-ink-muted">Hoy</dt>
+          <dt className="text-ink-muted">{t("Hoy")}</dt>
           <dd className="text-right font-mono tabular-nums">
             {formatDuration(reading.dailySeconds[localDayKey()] ?? 0)}
           </dd>
-          <dt className="text-ink-muted">Sesiones</dt>
+          <dt className="text-ink-muted">{t("Sesiones")}</dt>
           <dd className="text-right font-mono tabular-nums">{reading.sessions}</dd>
         </dl>
       )}
@@ -158,22 +160,22 @@ export function AboutPopover({ book, onDelete, onProgressReset }: AboutPopoverPr
           disabled={resetting}
           aria-label={
             confirmingReset
-              ? "Confirmar reinicio del progreso de lectura"
-              : "Reiniciar progreso de lectura"
+              ? t("Confirmar reinicio del progreso de lectura")
+              : t("Reiniciar progreso de lectura")
           }
-          title="Vuelve al principio del libro; conserva notas, resaltados y tiempo leído"
+          title={t("Vuelve al principio del libro; conserva notas, resaltados y tiempo leído")}
         >
           <RotateCcw aria-hidden className="h-4 w-4" />
           {resetting
-            ? "Reiniciando…"
+            ? t("Reiniciando…")
             : confirmingReset
-              ? "¿Confirmar reinicio?"
-              : "Reiniciar progreso de lectura"}
+              ? t("¿Confirmar reinicio?")
+              : t("Reiniciar progreso de lectura")}
         </Button>
         {isTauri && (
           <Button variant="danger" size="sm" onClick={() => void handleDelete()}>
             <Trash2 aria-hidden className="h-4 w-4" />
-            Eliminar libro
+            {t("Eliminar libro")}
           </Button>
         )}
       </div>

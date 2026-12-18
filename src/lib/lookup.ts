@@ -192,6 +192,61 @@ export async function lookupWord(word: string): Promise<WordLookup> {
   });
 }
 
+const MERRIAM_API_KEY_SETTING = "merriam_webster_api_key";
+export const MERRIAM_API_KEY_REQUIRED = "MERRIAM_API_KEY_REQUIRED";
+
+export async function lookupMerriamWebster(word: string): Promise<WordLookup> {
+  const query = word.trim().toLowerCase();
+  return withCache("merriam-webster", query, "en", async () => {
+    const apiKey = isTauri
+      ? await getAppSetting(MERRIAM_API_KEY_SETTING).catch(() => null)
+      : (() => {
+          try { return localStorage.getItem(MERRIAM_API_KEY_SETTING); } catch { return null; }
+        })();
+    if (!apiKey?.trim()) throw new LookupError(MERRIAM_API_KEY_REQUIRED);
+
+    if (isTauri) {
+      try {
+        return await invoke<WordLookup>("lookup_merriam_word", { word: query, apiKey });
+      } catch (cause) {
+        throw mapRustError(String(cause));
+      }
+    }
+
+    const response = await fetch(
+      `https://www.dictionaryapi.com/api/v3/references/collegiate/json/${encodeURIComponent(query)}?key=${encodeURIComponent(apiKey.trim())}`,
+    );
+    if (!response.ok) throw new LookupError(`Merriam-Webster respondió ${response.status}.`);
+    const entries = (await response.json()) as (MerriamEntry | string)[];
+    return normalizeMerriamWebster(query, entries);
+  });
+}
+
+interface MerriamEntry {
+  fl?: string;
+  shortdef?: string[];
+}
+
+function normalizeMerriamWebster(word: string, entries: (MerriamEntry | string)[]): WordLookup {
+  const validEntries = entries.filter((entry): entry is MerriamEntry => typeof entry === "object");
+  const suggestions = entries.filter((entry): entry is string => typeof entry === "string");
+  return {
+    word,
+    source: "merriam-webster",
+    meanings: validEntries.flatMap((entry) => {
+      const senses = (entry.shortdef ?? []).filter(Boolean).map((description) => ({
+        description,
+        categoryLabels: entry.fl ? [entry.fl] : [],
+        examples: [],
+        synonyms: [],
+        fields: [],
+      }));
+      return senses.length ? [{ origin: null, senses }] : [];
+    }),
+    suggestions,
+  };
+}
+
 interface WikiSummaryRaw {
   type?: string;
   title?: string;

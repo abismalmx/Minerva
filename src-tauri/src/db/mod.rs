@@ -10,7 +10,7 @@ use tauri_plugin_sql::{Migration, MigrationKind};
 const INITIAL_SCHEMA: &str = include_str!("schema.sql");
 
 /// Migración v2: capa de estudio (atribución de imágenes, alias, caché de
-/// consultas y ajustes locales).
+/// consultas y ajustes locales). Ver `MINERVA_PRD.md` §5.4.
 const STUDY_LAYER: &str = include_str!("schema_v2.sql");
 
 /// Migración v3: estanterías y asignación libro → estantería.

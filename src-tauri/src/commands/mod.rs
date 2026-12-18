@@ -6,6 +6,7 @@
 
 pub mod backup;
 pub mod books;
+pub mod clipboard;
 pub mod export;
 pub mod lookup;
 pub mod storage;

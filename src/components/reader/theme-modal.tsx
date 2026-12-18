@@ -9,6 +9,7 @@ import { X } from "lucide-react";
 import { Button } from "../ui/button";
 import { THEMES, type Theme } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 const PREVIEW: Record<Theme, { bg: string; fg: string; accent: string }> = {
   light: { bg: "#faf8f4", fg: "#26211b", accent: "#82540f" },
@@ -33,6 +34,7 @@ export interface ThemeModalProps {
 }
 
 export function ThemeModal({ theme, auto, onSelect, onAutoChange, onClose }: ThemeModalProps) {
+  const { t } = useLanguage();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -49,32 +51,32 @@ export function ThemeModal({ theme, auto, onSelect, onAutoChange, onClose }: The
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Tema de lectura"
+        aria-label={t("Tema de lectura")}
         onClick={(event) => event.stopPropagation()}
         className="assemble flex max-h-[86vh] w-full max-w-md flex-col overflow-hidden rounded-panel border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)]"
         style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
           <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
-            Tema de lectura
+            {t("Tema de lectura")}
           </h2>
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            aria-label="Cerrar tema"
-            title="Cerrar (Esc)"
+                aria-label={t("Cerrar tema")}
+                title={t("Cerrar (Esc)")}
             autoFocus
           >
             <X aria-hidden className="h-4 w-4" />
           </Button>
         </div>
         <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-4">
-          <div role="group" aria-label="Tema" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div role="group" aria-label={t("Tema")} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <button
               type="button"
               aria-pressed={auto}
-              title="Sigue el tema claro/oscuro del sistema"
+              title={t("Sigue el tema claro/oscuro del sistema")}
               onClick={() => onAutoChange(!auto)}
               className={cn(
                 "flex flex-col gap-1.5 rounded-panel border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
@@ -94,7 +96,7 @@ export function ThemeModal({ theme, auto, onSelect, onAutoChange, onClose }: The
                   Aa
                 </span>
               </span>
-              <span className="text-[11px] font-medium text-ink">Modo automático</span>
+              <span className="text-[11px] font-medium text-ink">{t("Modo automático")}</span>
             </button>
             {THEMES.map((option) => (
               <button
@@ -121,7 +123,7 @@ export function ThemeModal({ theme, auto, onSelect, onAutoChange, onClose }: The
                     Aa
                   </span>
                 </span>
-                <span className="text-[11px] font-medium text-ink">{LABELS[option]}</span>
+                <span className="text-[11px] font-medium text-ink">{t(LABELS[option])}</span>
               </button>
             ))}
           </div>

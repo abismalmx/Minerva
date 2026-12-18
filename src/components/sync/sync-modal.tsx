@@ -28,19 +28,20 @@ import { DEVICE_PRESENCE_SECONDS, type SyncPeer } from "../../lib/sync/bus";
 import { decodePairing } from "../../lib/sync/pairing";
 import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { Button } from "../ui/button";
+import { useLanguage } from "../../lib/language";
 
 interface SyncModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-function relativeTime(iso: string | null): string {
-  if (!iso) return "nunca";
+function relativeTime(iso: string | null, language: "en" | "es"): string {
+  if (!iso) return language === "en" ? "never" : "nunca";
   const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
-  if (seconds < 60) return "hace un momento";
-  if (seconds < 3600) return `hace ${Math.floor(seconds / 60)} min`;
-  if (seconds < 86400) return `hace ${Math.floor(seconds / 3600)} h`;
-  return `hace ${Math.floor(seconds / 86400)} días`;
+  if (seconds < 60) return language === "en" ? "just now" : "hace un momento";
+  if (seconds < 3600) return language === "en" ? `${Math.floor(seconds / 60)} min ago` : `hace ${Math.floor(seconds / 60)} min`;
+  if (seconds < 86400) return language === "en" ? `${Math.floor(seconds / 3600)} hr ago` : `hace ${Math.floor(seconds / 3600)} h`;
+  return language === "en" ? `${Math.floor(seconds / 86400)} days ago` : `hace ${Math.floor(seconds / 86400)} días`;
 }
 
 const inputClass =
@@ -48,6 +49,7 @@ const inputClass =
 const labelClass = "mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-ink-muted";
 
 export function SyncModal({ open, onClose }: SyncModalProps) {
+  const { t, language } = useLanguage();
   const status = useSyncStatus();
   const [view, setView] = useState<"setup" | "join">("setup");
   const [deviceName, setDeviceName] = useState("");
@@ -88,7 +90,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
   const startScan = useCallback(async () => {
     setScanError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setScanError("Este entorno no ofrece cámara; pega el código manualmente.");
+      setScanError(t("Este entorno no ofrece cámara; pega el código manualmente."));
       return;
     }
     try {
@@ -102,10 +104,10 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
       const name = err instanceof DOMException ? err.name : "";
       setScanError(
         name === "NotAllowedError"
-          ? "Permiso de cámara denegado; pega el código manualmente."
+          ? t("Permiso de cámara denegado; pega el código manualmente.")
           : name === "NotFoundError"
-            ? "No hay cámara disponible; pega el código manualmente."
-            : "No se pudo abrir la cámara; pega el código manualmente.",
+            ? t("No hay cámara disponible; pega el código manualmente.")
+            : t("No se pudo abrir la cámara; pega el código manualmente."),
       );
     }
   }, []);
@@ -250,7 +252,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
       setPassword("");
       setConfirm("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo completar la operación.");
+      setError(cause instanceof Error ? t(cause.message) : t("No se pudo completar la operación."));
     } finally {
       setBusy(false);
     }
@@ -259,7 +261,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
   const handleEnable = () =>
     void run(async () => {
       if (password !== confirm) {
-        throw new Error("Las contraseñas no coinciden.");
+        throw new Error(t("Las contraseñas no coinciden."));
       }
       await enableSync({
         deviceName,
@@ -292,7 +294,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       })
-      .catch(() => setError("No se pudo copiar; selecciona el texto manualmente."));
+      .catch(() => setError(t("No se pudo copiar; selecciona el texto manualmente.")));
   };
 
   const handleSyncNow = () => {
@@ -333,16 +335,16 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Sincronización entre dispositivos"
+        aria-label={t("Sincronización entre dispositivos")}
         onClick={(event) => event.stopPropagation()}
         className="assemble flex max-h-[86vh] w-full max-w-md flex-col overflow-hidden border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)] [&_button]:rounded-none"
         style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
           <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
-            Sincronización
+            {t("Sincronización")}
           </h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Cerrar sincronización" title="Cerrar (Esc)">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Cerrar sincronización")} title={t("Cerrar (Esc)")}>
             <X aria-hidden className="h-4 w-4" />
           </Button>
         </div>
@@ -357,11 +359,10 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
           {needsPassword && (
             <div className="flex flex-col gap-3">
               <p className="text-sm text-ink-muted">
-                Este equipo no pudo guardar las claves de sincronización. Introduce tu
-                contraseña maestra para desbloquearla en esta sesión.
+                {language === "en" ? "This device could not save the sync keys. Enter your master password to unlock them for this session." : "Este equipo no pudo guardar las claves de sincronización. Introduce tu contraseña maestra para desbloquearla en esta sesión."}
               </p>
               <div>
-                <label htmlFor="sync-unlock-password" className={labelClass}>Contraseña maestra</label>
+                <label htmlFor="sync-unlock-password" className={labelClass}>{t("Contraseña maestra")}</label>
                 <input
                   id="sync-unlock-password"
                   type="password"
@@ -372,7 +373,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                 />
               </div>
               <Button onClick={handleUnlock} disabled={busy || !password}>
-                {busy ? "Desbloqueando…" : "Desbloquear sincronización"}
+                {busy ? t("Desbloqueando…") : t("Desbloquear sincronización")}
               </Button>
             </div>
           )}
@@ -380,9 +381,9 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
           {!enabled && !needsPassword && (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-ink-muted">
-                Sincroniza libros, notas, resaltados, entidades, progreso y estanterías
+                {language === "en" ? "Sync books, notes, highlights, entities, reading progress, and shelves across your devices over the decentralized Nostr network. Data is end-to-end encrypted, with no proprietary servers or fees." : <>Sincroniza libros, notas, resaltados, entidades, progreso y estanterías
                 entre tus dispositivos a través de la red descentralizada Nostr, cifrado
-                de extremo a extremo y sin servidores propios ni coste.
+                de extremo a extremo y sin servidores propios ni coste.</>}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -390,30 +391,30 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                   size="sm"
                   onClick={() => setView("setup")}
                 >
-                  Activar en este equipo
+                  {language === "en" ? "Set up this device" : "Activar en este equipo"}
                 </Button>
                 <Button
                   variant={view === "join" ? "default" : "outline"}
                   size="sm"
                   onClick={() => setView("join")}
                 >
-                  Vincular con otro equipo
+                  {language === "en" ? "Link another device" : "Vincular con otro equipo"}
                 </Button>
               </div>
               <p className="text-xs text-ink-muted">
                 {view === "setup"
-                  ? "Primer equipo: crea la contraseña maestra. Al activar, este equipo mostrará enseguida el QR y el código para vincular tus otros dispositivos."
-                  : "Este equipo se une a uno ya activado: escanea su QR con la cámara o pega su código, y escribe la misma contraseña maestra."}
+                  ? (language === "en" ? "First device: create a master password. Once enabled, this device will show a QR code and pairing code for your other devices." : "Primer equipo: crea la contraseña maestra. Al activar, este equipo mostrará enseguida el QR y el código para vincular tus otros dispositivos.")
+                  : (language === "en" ? "Join a device that is already set up: scan its QR code or paste its pairing code, then enter the same master password." : "Este equipo se une a uno ya activado: escanea su QR con la cámara o pega su código, y escribe la misma contraseña maestra.")}
               </p>
 
               <div>
-                <label htmlFor="sync-device-name" className={labelClass}>Nombre de este equipo</label>
+                <label htmlFor="sync-device-name" className={labelClass}>{t("Nombre de este equipo")}</label>
                 <input
                   id="sync-device-name"
                   className={inputClass}
                   value={deviceName}
                   onChange={(event) => setDeviceName(event.target.value)}
-                  placeholder="Portátil, sobremesa, móvil…"
+                  placeholder={language === "en" ? "Laptop, desktop, phone…" : "Portátil, sobremesa, móvil…"}
                   maxLength={100}
                 />
               </div>
@@ -423,7 +424,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                   {!scanning ? (
                     <Button variant="outline" size="sm" onClick={() => void startScan()}>
                       <QrCode aria-hidden className="h-4 w-4" />
-                      Escanear QR con la cámara
+                      {language === "en" ? "Scan QR code with camera" : "Escanear QR con la cámara"}
                     </Button>
                   ) : (
                     <div className="flex flex-col gap-2">
@@ -431,15 +432,16 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                         ref={videoRef}
                         muted
                         playsInline
-                        aria-label="Vista de la cámara para escanear el QR"
+                        aria-label={language === "en" ? "Camera view for scanning the QR code" : "Vista de la cámara para escanear el QR"}
                         className="aspect-video w-full border border-border-strong bg-black object-cover"
                       />
                       <p className="text-xs text-ink-muted">
-                        Apunta al código QR que muestra el otro equipo en
+                        {language === "en" ? "Point your camera at the QR code shown on the other device under “Link another device”." : <>Apunta al código QR que muestra el otro equipo en
                         «Vincular otro dispositivo».
+                        </>}
                       </p>
                       <Button variant="outline" size="sm" onClick={stopScan}>
-                        Cancelar escaneo
+                        {language === "en" ? "Cancel scan" : "Cancelar escaneo"}
                       </Button>
                     </div>
                   )}
@@ -450,14 +452,14 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                   )}
                   <div>
                     <label htmlFor="sync-pairing-code" className={labelClass}>
-                      Código de vinculación del otro equipo
+                      {language === "en" ? "Pairing code from the other device" : "Código de vinculación del otro equipo"}
                     </label>
                     <textarea
                       id="sync-pairing-code"
                       className="min-h-20 w-full border border-border-strong bg-surface px-3 py-2 font-mono text-xs outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent"
                       value={pairing}
                       onChange={(event) => setPairing(event.target.value)}
-                      placeholder="minerva://sync#… (o escanea el QR)"
+                      placeholder={language === "en" ? "minerva://sync#… (or scan the QR code)" : "minerva://sync#… (o escanea el QR)"}
                     />
                   </div>
                   {(() => {
@@ -466,10 +468,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                       const decoded = decodePairing(pairing.trim());
                       return (
                         <p className="text-xs text-ink-muted">
-                          Este código conecta con {decoded.relays.length} relays
-                          ({decoded.relays.join(", ")}) y {decoded.blossom.length} servidores
-                          Blossom ({decoded.blossom.join(", ")}). Comprueba que son los de
-                          tu otro equipo antes de vincular.
+                          {language === "en" ? `This code connects to ${decoded.relays.length} relays (${decoded.relays.join(", ")}) and ${decoded.blossom.length} Blossom servers (${decoded.blossom.join(", ")}). Make sure these are the servers configured on your other device before linking.` : <>Este código conecta con {decoded.relays.length} relays ({decoded.relays.join(", ")}) y {decoded.blossom.length} servidores Blossom ({decoded.blossom.join(", ")}). Comprueba que son los de tu otro equipo antes de vincular.</>}
                         </p>
                       );
                     } catch {
@@ -481,7 +480,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
 
               <div>
                 <label htmlFor="sync-password" className={labelClass}>
-                  {view === "setup" ? "Crea una contraseña maestra" : "Contraseña maestra del otro equipo"}
+                  {view === "setup" ? t("Crea una contraseña maestra") : t("Contraseña maestra del otro equipo")}
                 </label>
                 <input
                   id="sync-password"
@@ -493,15 +492,14 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                   minLength={8}
                 />
                 <p className="mt-1 text-xs text-ink-muted">
-                  Mínimo 8 caracteres. Nunca sale de este dispositivo: de ella se derivan
-                  las claves que cifran tus datos.
+                  {language === "en" ? "At least 8 characters. It never leaves this device; encryption keys for your data are derived from it." : "Mínimo 8 caracteres. Nunca sale de este dispositivo: de ella se derivan las claves que cifran tus datos."}
                 </p>
               </div>
 
               {view === "setup" && (
                 <>
                   <div>
-                    <label htmlFor="sync-password-confirm" className={labelClass}>Repite la contraseña</label>
+                    <label htmlFor="sync-password-confirm" className={labelClass}>{t("Repite la contraseña")}</label>
                     <input
                       id="sync-password-confirm"
                       type="password"
@@ -516,12 +514,12 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                     className="self-start text-xs font-medium text-accent underline-offset-2 hover:underline"
                     onClick={() => setAdvanced((current) => !current)}
                   >
-                    {advanced ? "Ocultar servidores avanzados" : "Servidores avanzados (relays y Blossom)"}
+                    {language === "en" ? (advanced ? "Hide advanced servers" : "Advanced servers (relays and Blossom)") : (advanced ? "Ocultar servidores avanzados" : "Servidores avanzados (relays y Blossom)")}
                   </button>
                   {advanced && (
                     <div className="flex flex-col gap-3">
                       <div>
-                        <label htmlFor="sync-relays" className={labelClass}>Relays Nostr (uno por línea, wss://)</label>
+                        <label htmlFor="sync-relays" className={labelClass}>{language === "en" ? "Nostr relays (one per line, wss://)" : "Relays Nostr (uno por línea, wss://)"}</label>
                         <textarea
                           id="sync-relays"
                           className="min-h-24 w-full border border-border-strong bg-surface px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -530,7 +528,7 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                         />
                       </div>
                       <div>
-                        <label htmlFor="sync-blossom" className={labelClass}>Servidores Blossom (uno por línea, https://)</label>
+                        <label htmlFor="sync-blossom" className={labelClass}>{language === "en" ? "Blossom servers (one per line, https://)" : "Servidores Blossom (uno por línea, https://)"}</label>
                         <textarea
                           id="sync-blossom"
                           className="min-h-16 w-full border border-border-strong bg-surface px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -548,10 +546,10 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                 disabled={busy || !password || (view === "setup" && !confirm) || (view === "join" && !pairing.trim())}
               >
                 {busy
-                  ? "Conectando…"
+                  ? t("Conectando…")
                   : view === "setup"
-                    ? "Activar sincronización"
-                    : "Vincular este dispositivo"}
+                    ? t("Activar sincronización")
+                    : t("Vincular este dispositivo")}
               </Button>
             </div>
           )}
@@ -560,11 +558,11 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
             <div className="flex flex-col gap-4">
               <div className="border border-border-subtle bg-surface-raised p-3">
                 <p className="font-display text-sm font-semibold tracking-[0.05em]">
-                  {status.deviceName || "Este equipo"}
+                  {status.deviceName || t("Este equipo")}
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Última sincronización: {relativeTime(status.lastSyncAt)}
-                  {status.pendingCount > 0 && ` · ${status.pendingCount} pendientes`}
+                  {language === "en" ? "Last sync:" : "Última sincronización:"} {relativeTime(status.lastSyncAt, language)}
+                  {status.pendingCount > 0 && (language === "en" ? ` · ${status.pendingCount} pending` : ` · ${status.pendingCount} pendientes`)}
                 </p>
                 <ul className="mt-2 flex flex-col gap-1">
                   {status.relays.map((relay) => (
@@ -584,12 +582,12 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                       <span className="truncate font-mono">{relay.url.replace("wss://", "")}</span>
                       <span className="ml-auto shrink-0">
                         {relay.state === "open"
-                          ? "conectado"
+                          ? (language === "en" ? "connected" : "conectado")
                           : relay.state === "connecting"
-                            ? "conectando…"
+                            ? (language === "en" ? "connecting…" : "conectando…")
                             : relay.state === "reconnecting"
-                              ? "reconectando…"
-                              : "sin conexión"}
+                              ? (language === "en" ? "reconnecting…" : "reconectando…")
+                              : (language === "en" ? "offline" : "sin conexión")}
                       </span>
                     </li>
                   ))}
@@ -603,14 +601,14 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
 
               <section aria-labelledby="sync-devices-heading" className="border border-border-subtle">
                 <div className="border-b border-border-subtle px-3 py-2.5">
-                  <h3 id="sync-devices-heading" className="text-sm font-semibold">Dispositivos vinculados</h3>
-                  <p className="mt-1 text-xs text-ink-muted">La conexión de otros equipos se estima por su actividad reciente.</p>
+                  <h3 id="sync-devices-heading" className="text-sm font-semibold">{t("Dispositivos vinculados")}</h3>
+                  <p className="mt-1 text-xs text-ink-muted">{language === "en" ? "Other devices' connection status is estimated from their recent activity." : "La conexión de otros equipos se estima por su actividad reciente."}</p>
                 </div>
                 <ul className="divide-y divide-border-subtle">
                   <li className="flex items-center justify-between gap-3 px-3 py-2.5">
-                    <p className="text-sm font-medium">Este equipo</p>
+                    <p className="text-sm font-medium">{t("Este equipo")}</p>
                     <p className={hasRelay ? "text-xs text-accent" : "text-xs text-ink-muted"}>
-                      {hasRelay ? "Conectado" : "Sin conexión"}
+                      {t(hasRelay ? "Conectado" : "Sin conexión")}
                     </p>
                   </li>
                   {peers.map((peer) => {
@@ -621,20 +619,20 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                           <p className="break-words text-sm font-medium">{peerLabel(peer)}</p>
                           <p className={online ? "mt-0.5 text-xs text-accent" : "mt-0.5 text-xs text-ink-muted"}>
                             {peer.disconnected
-                              ? "Bloqueado"
-                              : !hasRelay ? "Estado desconocido" : online ? "Conectado" : "Desconectado"}
-                            {!online && !peer.disconnected && ` · Visto ${relativeTime(new Date(peer.lastSeen * 1000).toISOString())}`}
+                              ? t("Bloqueado")
+                              : !hasRelay ? t("Estado desconocido") : online ? t("Conectado") : t("Desconectado")}
+                            {!online && !peer.disconnected && ` · ${language === "en" ? "Seen" : "Visto"} ${relativeTime(new Date(peer.lastSeen * 1000).toISOString(), language)}`}
                           </p>
                         </div>
                         {!peer.disconnected && (
                           <Button
                             variant="outline"
                             size="sm"
-                            aria-label={`Desvincular ${peerLabel(peer)}`}
+                            aria-label={`${language === "en" ? "Unlink" : "Desvincular"} ${peerLabel(peer)}`}
                             disabled={busy || !hasRelay}
                             onClick={() => setDisconnectPeer(peer)}
                           >
-                            Desvincular
+                            {t("Desvincular")}
                           </Button>
                         )}
                       </li>
@@ -643,53 +641,48 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                 </ul>
                 {peers.length === 0 && (
                   <p className="border-t border-border-subtle px-3 py-2.5 text-xs text-ink-muted">
-                    Los otros equipos aparecerán cuando se comuniquen por primera vez.
+                    {language === "en" ? "Other devices will appear when they connect for the first time." : "Los otros equipos aparecerán cuando se comuniquen por primera vez."}
                   </p>
                 )}
                 {disconnectPeer && (
                   <div className="flex flex-col gap-2 border-t border-border-subtle bg-surface-raised p-3">
-                    <p className="text-sm font-medium">¿Desvincular «{peerLabel(disconnectPeer)}»?</p>
+                    <p className="text-sm font-medium">{language === "en" ? `Unlink “${peerLabel(disconnectPeer)}”?` : `¿Desvincular «${peerLabel(disconnectPeer)}»?`}</p>
                     <p className="text-xs text-ink-muted">
-                      El equipo dejará de sincronizar si recibe la orden en una versión compatible.
-                      Si se perdió o ya no confías en él, configura una sincronización nueva con otra contraseña maestra.
+                      {language === "en" ? "The device will stop syncing if it receives this command on a compatible version. If it was lost or you no longer trust it, set up sync again with a new master password." : "El equipo dejará de sincronizar si recibe la orden en una versión compatible. Si se perdió o ya no confías en él, configura una sincronización nueva con otra contraseña maestra."}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <Button variant="danger" size="sm" onClick={() => handleDisconnect(disconnectPeer)} disabled={busy || !hasRelay}>
-                        {busy ? "Enviando…" : "Confirmar desvinculación"}
+                        {busy ? t("Enviando…") : t("Confirmar desvinculación")}
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => setDisconnectPeer(null)} disabled={busy}>Cancelar</Button>
+                      <Button variant="outline" size="sm" onClick={() => setDisconnectPeer(null)} disabled={busy}>{t("Cancelar")}</Button>
                     </div>
                   </div>
                 )}
               </section>
 
               <p className="text-xs text-ink-muted">
-                Los cambios se envían solos en cuanto los haces: notas, cuadernos,
-                entidades, resaltados, progreso y estanterías llegan a los equipos
-                conectados sin pulsar nada. «Sincronizar ahora» solo fuerza una puesta
-                al día completa.
+                {language === "en" ? "Changes sync automatically as you make them: notes, notebooks, entities, highlights, progress, and shelves are sent to connected devices. “Sync now” forces a full refresh." : "Los cambios se envían solos en cuanto los haces: notas, cuadernos, entidades, resaltados, progreso y estanterías llegan a los equipos conectados sin pulsar nada. «Sincronizar ahora» solo fuerza una puesta al día completa."}
               </p>
 
               <div className="flex flex-wrap gap-2">
                 <Button onClick={handleSyncNow} disabled={syncing}>
                   <RefreshCw aria-hidden className={syncing ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-                  {syncing ? "Sincronizando…" : "Sincronizar ahora"}
+                  {syncing ? t("Sincronizando…") : t("Sincronizar ahora")}
                 </Button>
                 <Button variant="outline" onClick={handleShowPairing} disabled={busy}>
-                  Vincular otro dispositivo
+                  {language === "en" ? "Link another device" : "Vincular otro dispositivo"}
                 </Button>
               </div>
 
               {pairingString && (
                 <div className="flex flex-col items-center gap-3 border border-border-subtle p-3">
                   <p className="text-center text-xs text-ink-muted">
-                    En el otro equipo: «Vincular con otro equipo» → pega este código y
-                    escribe la misma contraseña maestra. El código no contiene la contraseña.
+                    {language === "en" ? "On the other device: choose “Link another device”, paste this code, and enter the same master password. The code does not contain your password." : "En el otro equipo: «Vincular con otro equipo» → pega este código y escribe la misma contraseña maestra. El código no contiene la contraseña."}
                   </p>
                   {qrDataUrl && (
                     <img
                       src={qrDataUrl}
-                      alt="Código QR de vinculación"
+                      alt={t("Código QR de vinculación")}
                       width={288}
                       height={288}
                       className="block aspect-square h-auto w-72 max-w-full [image-rendering:pixelated]"
@@ -697,21 +690,20 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
                   )}
                   {secondsLeft !== null && (
                     <p className="text-xs text-ink-muted">
-                      Caduca en {Math.floor(secondsLeft / 60)}:
-                      {String(secondsLeft % 60).padStart(2, "0")} y se regenera
-                      solo; el otro equipo puede escanearlo mientras tanto.
+                      {language === "en" ? "Expires in" : "Caduca en"} {Math.floor(secondsLeft / 60)}:
+                      {String(secondsLeft % 60).padStart(2, "0")} {language === "en" ? "and refreshes automatically; the other device can scan it before then." : "y se regenera solo; el otro equipo puede escanearlo mientras tanto."}
                     </p>
                   )}
                   <input
                     readOnly
-                    aria-label="Código de vinculación"
+                    aria-label={t("Código de vinculación")}
                     className="w-full border border-border-strong bg-surface px-3 py-2 font-mono text-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     value={pairingString}
                     onFocus={(event) => event.target.select()}
                   />
                   <Button variant="secondary" size="sm" onClick={handleCopy}>
                     {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
-                    {copied ? "Copiado" : "Copiar código"}
+                    {copied ? t("Copiado") : t("Copiar código")}
                   </Button>
                 </div>
               )}
@@ -719,21 +711,19 @@ export function SyncModal({ open, onClose }: SyncModalProps) {
               <div className="border-t border-border-subtle pt-3">
                 {!confirmForget ? (
                   <Button variant="ghost" size="sm" onClick={() => setConfirmForget(true)}>
-                    Olvidar clave en este equipo
+                    {language === "en" ? "Forget key on this device" : "Olvidar clave en este equipo"}
                   </Button>
                 ) : (
                   <div className="flex flex-col gap-2">
                     <p className="text-xs text-ink-muted">
-                      Se borrarán las claves y el estado de sincronización de este equipo.
-                      Tus libros y notas locales no se tocan. Los demás dispositivos siguen
-                      sincronizando entre sí.
+                      {language === "en" ? "This device's keys and sync state will be deleted. Your local books and notes will stay untouched. Other devices will continue syncing with each other." : "Se borrarán las claves y el estado de sincronización de este equipo. Tus libros y notas locales no se tocan. Los demás dispositivos siguen sincronizando entre sí."}
                     </p>
                     <div className="flex gap-2">
                       <Button variant="danger" size="sm" onClick={handleForget} disabled={busy}>
-                        {busy ? "Olvidando…" : "Sí, olvidar clave"}
+                        {busy ? t("Olvidando…") : (language === "en" ? "Yes, forget key" : "Sí, olvidar clave")}
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => setConfirmForget(false)}>
-                        Cancelar
+                        {t("Cancelar")}
                       </Button>
                     </div>
                   </div>

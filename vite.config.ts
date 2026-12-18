@@ -107,8 +107,8 @@ function webImagesPlugin(): Plugin {
 export default defineConfig(() => ({
   plugins: [react(), tailwindcss(), pruebasLibros(), webImagesPlugin()],
 
-  // Foliate-js vendorizado en third_party/ con guards de carga locales:
-  // el paquete npm publicado no los incluye.
+  // Foliate-js vendorizado en third_party/ con dos guards de carga (ver
+  // MINERVA_PRD.md §4.4): el paquete npm publicado no los incluye.
   resolve: {
     alias: {
       "foliate-js": fileURLToPath(new URL("./third_party/foliate-js", import.meta.url)),

@@ -2,6 +2,7 @@
 import type { FoliateTocItem } from "foliate-js/view.js";
 
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 export interface TocPanelProps {
   toc: FoliateTocItem[];
@@ -54,15 +55,16 @@ function TocList({
 }
 
 export function TocPanel({ toc, currentHref, onNavigate }: TocPanelProps) {
+  const { t } = useLanguage();
   if (toc.length === 0) {
     return (
       <p className="px-4 py-6 text-sm text-ink-muted">
-        Este libro no trae índice.
+        {t("Este libro no trae índice.")}
       </p>
     );
   }
   return (
-    <nav aria-label="Índice del libro" className="p-3">
+    <nav aria-label={t("Índice del libro")} className="p-3">
       <TocList items={toc} depth={0} currentHref={currentHref} onNavigate={onNavigate} />
     </nav>
   );

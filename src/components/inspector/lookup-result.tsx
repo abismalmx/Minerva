@@ -11,7 +11,9 @@ import { BookOpen, ExternalLink, UserPlus } from "lucide-react";
 import { Button } from "../ui/button";
 import {
   LookupError,
+  MERRIAM_API_KEY_REQUIRED,
   formatRaeDefinition,
+  lookupMerriamWebster,
   lookupWikipedia,
   lookupWord,
   type WikiLookup,
@@ -19,9 +21,11 @@ import {
 } from "../../lib/lookup";
 import { isTauri } from "../../hooks/useLibrary";
 import type { EntityType } from "../../types";
+import { useLanguage } from "../../lib/language";
+import { getAppSetting, setAppSetting } from "../../lib/db";
 
 export interface LookupRequest {
-  kind: "rae" | "wiki";
+  kind: "rae" | "merriam" | "wiki";
   query: string;
   /** Ocurrencia del libro desde la que se abrió la consulta. */
   cfiAnchor: string | null;
@@ -51,11 +55,24 @@ function openExternal(url: string) {
 }
 
 export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArticle }: LookupResultProps) {
+  const { t, language } = useLanguage();
   const [word, setWord] = useState<WordLookup | null>(null);
   const [wiki, setWiki] = useState<WikiLookup | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<LookupError | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [merriamApiKey, setMerriamApiKey] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const stored = isTauri
+        ? await getAppSetting("merriam_webster_api_key").catch(() => null)
+        : (() => { try { return localStorage.getItem("merriam_webster_api_key"); } catch { return null; } })();
+      if (!cancelled && stored) setMerriamApiKey(stored);
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const run = useCallback(async () => {
     setBusy(true);
@@ -65,6 +82,8 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
     try {
       if (request.kind === "rae") {
         setWord(await lookupWord(request.query));
+      } else if (request.kind === "merriam") {
+        setWord(await lookupMerriamWebster(request.query));
       } else {
         setWiki(await lookupWikipedia(request.query, lang));
       }
@@ -126,29 +145,70 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
   return (
     <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-4">
       <p className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-        {request.kind === "rae" ? "Consulta RAE" : "Consulta Wikipedia"} · «{request.query}»
+        {t(request.kind === "rae" ? "Consulta RAE" : request.kind === "merriam" ? "Consulta Merriam-Webster" : "Consulta Wikipedia")} · «{request.query}»
       </p>
 
       {busy && (
-        <p className="py-6 text-sm text-ink-muted" role="status">Consultando…</p>
+        <p className="py-6 text-sm text-ink-muted" role="status">{t("Consultando…")}</p>
       )}
 
       {error && (
         <div className="flex flex-col gap-3 py-4">
-          <p className="text-sm leading-relaxed text-ink">{error.message}</p>
+          <p className="text-sm leading-relaxed text-ink">
+            {error.message === MERRIAM_API_KEY_REQUIRED
+              ? (language === "en"
+                  ? "Merriam-Webster requires a free API key to show definitions inside Minerva. The key stays on this device."
+                  : "Merriam-Webster requiere una clave API gratuita para mostrar definiciones dentro de Minerva. La clave se guarda en este dispositivo.")
+              : error.message}
+          </p>
+          {request.kind === "merriam" && error.message === MERRIAM_API_KEY_REQUIRED && (
+            <div className="flex flex-col gap-2 rounded-panel border border-border-subtle bg-surface-raised p-3">
+              <input
+                type="password"
+                value={merriamApiKey}
+                onChange={(event) => setMerriamApiKey(event.target.value)}
+                placeholder={language === "en" ? "Merriam-Webster API key" : "Clave API de Merriam-Webster"}
+                autoComplete="off"
+                className="h-9 w-full rounded-control border border-border-strong bg-surface px-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  disabled={!merriamApiKey.trim()}
+                  onClick={() => {
+                    const saveKey = isTauri
+                      ? setAppSetting("merriam_webster_api_key", merriamApiKey.trim())
+                      : Promise.resolve().then(() => localStorage.setItem("merriam_webster_api_key", merriamApiKey.trim()));
+                    void saveKey.then(() => run());
+                  }}
+                >
+                  {language === "en" ? "Save key and search" : "Guardar clave y buscar"}
+                </Button>
+                <a
+                  href="https://www.dictionaryapi.com/register/index"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1 text-xs text-accent underline-offset-2 hover:underline"
+                >
+                  <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+                  {language === "en" ? "Get an API key" : "Obtener una clave API"}
+                </a>
+              </div>
+            </div>
+          )}
           {countdown > 0 && (
             <p className="font-mono text-xs tabular-nums text-warning" role="status">
-              Reintento disponible en {countdown} s
+              {language === "en" ? `Retry available in ${countdown} s` : `Reintento disponible en ${countdown} s`}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => void run()} disabled={countdown > 0}>
-              Reintentar
+              {t("Reintentar")}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => openExternal(browserUrl)}>
+            {request.kind !== "merriam" && <Button variant="outline" size="sm" onClick={() => openExternal(browserUrl)}>
               <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-              Abrir en el navegador
-            </Button>
+              {t("Abrir en el navegador")}
+            </Button>}
           </div>
         </div>
       )}
@@ -160,15 +220,17 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
               {word.word}
             </h3>
             <span className="font-mono text-[10px] uppercase text-ink-muted">
-              {word.source === "rae" ? "RAE" : "Wikcionario"}
-              {word.cached ? " · caché" : ""}
+              {word.source === "rae" ? "RAE" : word.source === "merriam-webster" ? "Merriam-Webster" : "Wikcionario"}
+              {word.cached ? (language === "en" ? " · cached" : " · caché") : ""}
             </span>
           </div>
 
           {word.meanings.length === 0 && (
             <div className="flex flex-col gap-2">
               <p className="text-sm text-ink-muted">
-                La RAE no registra esta palabra.
+                {request.kind === "merriam"
+                  ? (language === "en" ? "Merriam-Webster has no entry for this word." : "Merriam-Webster no registra esta palabra.")
+                  : t("La RAE no registra esta palabra.")}
               </p>
               {word.suggestions.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
@@ -209,7 +271,7 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
                   )}
                   {sense.synonyms.length > 0 && (
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Sinónimos: {sense.synonyms.join(", ")}
+                      {t("Sinónimos:")} {sense.synonyms.join(", ")}
                     </p>
                   )}
                 </div>
@@ -220,7 +282,7 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
           {word.meanings.length > 0 && (
             <Button size="sm" className="self-start" onClick={save}>
               <UserPlus aria-hidden className="h-4 w-4" />
-              Guardar como término
+              {t("Guardar como término")}
             </Button>
           )}
         </div>
@@ -233,7 +295,7 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
               {wiki.title}
             </h3>
             <span className="font-mono text-[10px] uppercase text-ink-muted">
-              Wikipedia{wiki.cached ? " · caché" : ""}
+              Wikipedia{wiki.cached ? (language === "en" ? " · cached" : " · caché") : ""}
             </span>
           </div>
           {wiki.description && (
@@ -245,11 +307,11 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
             <figure className="flex flex-col gap-1">
               <img
                 src={wiki.thumbnailUrl}
-                alt={`Imagen de ${wiki.title} en Wikipedia`}
+                alt={language === "en" ? `Image of ${wiki.title} on Wikipedia` : `Imagen de ${wiki.title} en Wikipedia`}
                 className="max-h-56 w-full rounded-panel object-cover ring-1 ring-border-subtle"
               />
               <figcaption className="font-mono text-[10px] text-ink-muted">
-                Imagen propuesta · fuente: Wikipedia
+                {t("Imagen propuesta · fuente: Wikipedia")}
               </figcaption>
             </figure>
           )}
@@ -259,18 +321,17 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={save}>
               <UserPlus aria-hidden className="h-4 w-4" />
-              Guardar como entidad
+              {t("Guardar como entidad")}
             </Button>
             {wiki.pageUrl && (
               <Button variant="outline" size="sm" onClick={() => onOpenArticle(wiki.title)}>
                 <BookOpen aria-hidden className="h-3.5 w-3.5" />
-                Artículo
+                {t("Artículo")}
               </Button>
             )}
           </div>
           <p className="text-[11px] leading-relaxed text-ink-muted">
-            La imagen se guarda con su atribución desde la ficha de la entidad
-            (candidatos de Wikimedia Commons).
+            {t("La imagen se guarda con su atribución desde la ficha de la entidad (candidatos de Wikimedia Commons).")}
           </p>
         </div>
       )}
@@ -278,10 +339,10 @@ export function LookupResult({ request, lang, onSaveEntity, onRequery, onOpenArt
       {wiki && !busy && wiki.kind !== "summary" && (
         <div className="flex flex-col gap-2 py-3">
           <p className="text-sm text-ink-muted">
-            «{request.query}» tiene varios significados. Elige uno:
+            {language === "en" ? `“${request.query}” has multiple meanings. Choose one:` : `«${request.query}» tiene varios significados. Elige uno:`}
           </p>
           {wiki.candidates.length === 0 && (
-            <p className="text-sm text-ink-muted">Sin candidatos en Wikipedia.</p>
+            <p className="text-sm text-ink-muted">{t("Sin candidatos en Wikipedia.")}</p>
           )}
           {wiki.candidates.map((candidate) => (
             <button

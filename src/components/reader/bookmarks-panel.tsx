@@ -4,6 +4,7 @@ import { BookmarkCheck, Check, Pencil, Trash2, X } from "lucide-react";
 
 import { Button } from "../ui/button";
 import type { Bookmark } from "../../types";
+import { useLanguage } from "../../lib/language";
 
 export interface BookmarksPanelProps {
   bookmarks: Bookmark[];
@@ -18,6 +19,7 @@ export function BookmarksPanel({
   onDelete,
   onUpdateLabel,
 }: BookmarksPanelProps) {
+  const { t, language } = useLanguage();
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editLabel, setEditLabel] = useState("");
@@ -41,10 +43,10 @@ export function BookmarksPanel({
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
         <BookmarkCheck aria-hidden className="h-8 w-8 text-ink-muted" />
         <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
-          Sin marcadores
+          {t("Sin marcadores")}
         </p>
         <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
-          Marca tu posición con el botón «Marcador» de la cabecera o con la tecla M.
+          {t("Marca tu posición con el botón «Marcador» de la cabecera o con la tecla M.")}
         </p>
       </div>
     );
@@ -77,14 +79,14 @@ export function BookmarksPanel({
                     }
                   }}
                   autoFocus
-                  placeholder="Título del marcador…"
-                  aria-label="Editar título del marcador"
+                  placeholder={t("Título del marcador…")}
+                  aria-label={t("Editar título del marcador")}
                   className="w-full rounded-control border border-border-strong bg-canvas px-2.5 py-1 text-sm font-medium text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 />
                 <div className="flex items-center gap-1.5">
                   <Button type="submit" variant="secondary" size="sm" disabled={!editLabel.trim()}>
                     <Check aria-hidden className="h-3.5 w-3.5 text-accent" />
-                    Guardar
+                    {t("Guardar")}
                   </Button>
                   <Button
                     type="button"
@@ -93,7 +95,7 @@ export function BookmarksPanel({
                     onClick={() => setEditingId(null)}
                   >
                     <X aria-hidden className="h-3.5 w-3.5" />
-                    Cancelar
+                    {t("Cancelar")}
                   </Button>
                 </div>
               </form>
@@ -105,17 +107,17 @@ export function BookmarksPanel({
                 </p>
                 <div className="mt-2 flex items-center gap-1.5">
                   <Button variant="secondary" size="sm" onClick={() => onJump(bookmark.cfi)}>
-                    Ir
+                    {language === "en" ? "Go" : "Ir"}
                   </Button>
                   {onUpdateLabel && (
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={`Editar título de ${bookmark.label}`}
+                      aria-label={`${language === "en" ? "Edit title of" : "Editar título de"} ${bookmark.label}`}
                       onClick={() => handleStartEdit(bookmark)}
                     >
                       <Pencil aria-hidden className="h-3.5 w-3.5" />
-                      Editar
+                      {t("Editar")}
                     </Button>
                   )}
                   {confirmId === bookmark.id ? (
@@ -129,21 +131,21 @@ export function BookmarksPanel({
                           setConfirmId(null);
                         }}
                       >
-                        Confirmar borrado
+                        {t("Confirmar borrado")}
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => setConfirmId(null)}>
-                        Cancelar
+                        {t("Cancelar")}
                       </Button>
                     </>
                   ) : (
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={`Eliminar marcador ${bookmark.label}`}
+                      aria-label={`${language === "en" ? "Delete bookmark" : "Eliminar marcador"} ${bookmark.label}`}
                       onClick={() => setConfirmId(bookmark.id)}
                     >
                       <Trash2 aria-hidden className="h-3.5 w-3.5" />
-                      Eliminar
+                      {t("Eliminar")}
                     </Button>
                   )}
                 </div>

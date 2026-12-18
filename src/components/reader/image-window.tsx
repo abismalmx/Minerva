@@ -10,6 +10,7 @@ import { RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
 import { Button } from "../ui/button";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -21,6 +22,7 @@ export interface ImageWindowProps {
 }
 
 export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
+  const { t } = useLanguage();
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [failed, setFailed] = useState(false);
@@ -110,7 +112,7 @@ export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Imagen del libro"
+        aria-label={t("Imagen del libro")}
         onClick={(event) => event.stopPropagation()}
         className="assemble flex max-h-[92vh] w-full max-w-[92vw] flex-col overflow-hidden rounded-panel border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)]"
         style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
@@ -123,8 +125,8 @@ export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Alejar"
-              title="Alejar"
+              aria-label={t("Alejar")}
+              title={t("Alejar")}
               disabled={scale <= MIN_SCALE || failed}
               onClick={() => zoomTo(scale / 1.4)}
             >
@@ -136,8 +138,8 @@ export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Acercar"
-              title="Acercar"
+              aria-label={t("Acercar")}
+              title={t("Acercar")}
               disabled={scale >= MAX_SCALE || failed}
               onClick={() => zoomTo(scale * 1.4)}
             >
@@ -146,8 +148,8 @@ export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Restablecer zoom"
-              title="Restablecer"
+              aria-label={t("Restablecer zoom")}
+              title={t("Restablecer")}
               disabled={failed}
               onClick={() => {
                 setScale(MIN_SCALE);
@@ -160,8 +162,8 @@ export function ImageWindow({ src, alt, onClose }: ImageWindowProps) {
               variant="ghost"
               size="icon"
               onClick={onClose}
-              aria-label="Cerrar imagen"
-              title="Cerrar (Esc)"
+              aria-label={t("Cerrar imagen")}
+              title={t("Cerrar (Esc)")}
               autoFocus
             >
               <X aria-hidden className="h-4 w-4" />

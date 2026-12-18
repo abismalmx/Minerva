@@ -12,6 +12,7 @@ import type { View } from "foliate-js/view.js";
 import { Button } from "../ui/button";
 import { buildReaderCss } from "../../lib/foliate";
 import type { ReaderSettings } from "../../lib/reader-settings";
+import { useLanguage } from "../../lib/language";
 
 /** Dos fases: la vista llega en `before-render` (hay que montarla YA para
  * que el paginator tenga layout antes de su goTo); href/type en `render`. */
@@ -44,6 +45,7 @@ export function FootnoteWindow({
   onNavigate,
   onOpenExternal,
 }: FootnoteWindowProps) {
+  const { t } = useLanguage();
   const hostRef = useRef<HTMLDivElement>(null);
   const navigateRef = useRef(onNavigate);
   navigateRef.current = onNavigate;
@@ -90,7 +92,7 @@ export function FootnoteWindow({
     detail.view.renderer.setStyles?.(buildReaderCss(settings));
   }, [detail.view, settings]);
 
-  const title = TYPE_LABELS[detail.type ?? "note"] ?? "Nota";
+  const title = t(TYPE_LABELS[detail.type ?? "note"] ?? "Nota");
 
   return (
     <div
@@ -113,8 +115,8 @@ export function FootnoteWindow({
             variant="ghost"
             size="icon"
             onClick={onClose}
-            aria-label="Cerrar nota"
-            title="Cerrar (Esc)"
+            aria-label={t("Cerrar nota")}
+            title={t("Cerrar (Esc)")}
             autoFocus
           >
             <X aria-hidden className="h-4 w-4" />

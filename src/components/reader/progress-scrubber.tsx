@@ -7,6 +7,7 @@
 import { useId, useState } from "react";
 
 import { formatPercent } from "../../lib/format";
+import { useLanguage } from "../../lib/language";
 
 const STEPS = 1000;
 
@@ -28,6 +29,7 @@ export function ProgressScrubber({
   onSeek,
   disabled,
 }: ProgressScrubberProps) {
+  const { t } = useLanguage();
   const [drag, setDrag] = useState<number | null>(null);
   const tipId = useId();
   // Antes del primer relocate la fracción puede no ser finita: nunca debe
@@ -74,7 +76,7 @@ export function ProgressScrubber({
         step={1}
         value={Math.round(shown * STEPS)}
         disabled={disabled}
-        aria-label="Posición en el libro"
+        aria-label={t("Posición en el libro")}
         aria-valuetext={`${formatPercent(percent)}${previewChapter ? ` · ${previewChapter.title}` : ""}`}
         aria-describedby={drag !== null ? tipId : undefined}
         onChange={(event) => setDrag(Number(event.target.value) / STEPS)}

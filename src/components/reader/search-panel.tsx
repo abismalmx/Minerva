@@ -10,6 +10,7 @@ import type { FoliateBook, View } from "foliate-js/view.js";
 
 import { searchBook, type BookSearchResult } from "../../lib/book-search";
 import { Button } from "../ui/button";
+import { useLanguage } from "../../lib/language";
 
 export interface SearchPanelProps {
   book: FoliateBook;
@@ -20,6 +21,7 @@ export interface SearchPanelProps {
 }
 
 export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: SearchPanelProps) {
+  const { t, language } = useLanguage();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<BookSearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -113,8 +115,8 @@ export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: 
               goToIndex(event.shiftKey ? activeIndex - 1 : activeIndex + 1);
             }
           }}
-          placeholder="Buscar en el libro"
-          aria-label="Buscar en el libro"
+          placeholder={t("Buscar en el libro")}
+          aria-label={t("Buscar en el libro")}
           className="h-10 w-full rounded-control border border-border-strong bg-surface pl-9 pr-3 text-sm outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent"
         />
       </div>
@@ -122,12 +124,12 @@ export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: 
       <div className="flex items-center justify-between gap-2 px-4 py-2">
         <p className="font-mono text-[11px] text-ink-muted" role="status">
           {searching
-            ? "Buscando…"
+            ? t("Buscando…")
             : searched
               ? results.length > 0
-                ? `${results.length} coincidencia${results.length === 1 ? "" : "s"}`
-                : `Sin coincidencias para «${query.trim()}»`
-              : "Escribe al menos dos caracteres."}
+                ? `${results.length} ${t(results.length === 1 ? "coincidencia" : "coincidencias")}`
+                : `${language === "en" ? "No matches for" : "Sin coincidencias para"} «${query.trim()}»`
+              : t("Escribe al menos dos caracteres.")}
         </p>
         {results.length > 0 && (
           <div className="flex items-center gap-1">
@@ -137,8 +139,8 @@ export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: 
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Coincidencia anterior"
-              title="Anterior (Shift+Enter)"
+              aria-label={t("Coincidencia anterior")}
+              title={t("Anterior (Shift+Enter)")}
               disabled={activeIndex <= 0}
               onClick={() => goToIndex(activeIndex - 1)}
             >
@@ -147,8 +149,8 @@ export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: 
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Coincidencia siguiente"
-              title="Siguiente (Enter)"
+              aria-label={t("Coincidencia siguiente")}
+              title={t("Siguiente (Enter)")}
               disabled={activeIndex >= results.length - 1}
               onClick={() => goToIndex(activeIndex + 1)}
             >
@@ -179,7 +181,7 @@ export function SearchPanel({ book, view, locales, onNavigate, onSearchState }: 
                 </mark>
                 <span className="text-ink-muted">{result.excerpt.post}</span>
                 <span className="mt-1 block font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-                  Sección {result.index + 1}
+                  {language === "en" ? `Section ${result.index + 1}` : `Sección ${result.index + 1}`}
                 </span>
               </button>
             </li>

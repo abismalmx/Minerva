@@ -7,6 +7,7 @@ import { Hash, X } from "lucide-react";
 
 import { normalizeTags, splitTagInput, suggestTags } from "../../lib/tags";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 export interface TagInputProps {
   value: string[];
@@ -23,12 +24,13 @@ export function TagInput({
   value,
   onChange,
   suggestions = [],
-  placeholder = "Añadir tema…",
+  placeholder,
   autoFocus = false,
   compact = false,
   disabled = false,
-  label = "Etiquetas",
+  label,
 }: TagInputProps) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState("");
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
@@ -126,7 +128,7 @@ export function TagInput({
                 event.stopPropagation();
                 removeTag(tag);
               }}
-              aria-label={`Quitar etiqueta #${tag}`}
+              aria-label={`${t("Quitar etiqueta")} #${tag}`}
               className="-mr-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-accent/80 transition-colors hover:bg-accent/15 hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <X aria-hidden className="h-2.5 w-2.5" />
@@ -135,7 +137,7 @@ export function TagInput({
         ))}
 
         <label className="flex min-w-20 flex-1 items-center gap-1">
-          <span className="sr-only">{label}</span>
+          <span className="sr-only">{label ?? t("Etiquetas")}</span>
           <Hash aria-hidden className="h-3 w-3 shrink-0 text-ink-muted" />
           <input
             ref={inputRef}
@@ -145,8 +147,8 @@ export function TagInput({
             autoFocus={autoFocus}
             autoComplete="off"
             spellCheck={false}
-            placeholder={placeholder}
-            aria-label={label}
+          placeholder={placeholder ?? t("Añadir tema…")}
+            aria-label={label ?? t("Etiquetas")}
             aria-autocomplete="list"
             aria-expanded={open && filtered.length > 0}
             aria-controls={open && filtered.length > 0 ? listId : undefined}
@@ -176,7 +178,7 @@ export function TagInput({
         <ul
           id={listId}
           role="listbox"
-          aria-label="Sugerencias de etiquetas"
+          aria-label={t("Sugerencias de etiquetas")}
           className="absolute left-0 right-0 top-full z-50 mt-1 max-h-44 overflow-y-auto rounded-control border border-border-subtle bg-surface py-1 shadow-[0_2px_6px_var(--minerva-shadow),0_16px_28px_-18px_var(--minerva-shadow)]"
         >
           {filtered.map((tag, index) => (

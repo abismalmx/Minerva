@@ -32,6 +32,10 @@ export interface ReaderSettings {
   footerPages: boolean;
   focusAid: FocusAid;
   autoScrollSpeed: number;
+  /** Ancho lateral (px) del panel de notas/cuaderno en escritorio. */
+  notebookPanelWidth: number;
+  /** Alto máximo visible de la cita encima de una nota (px). */
+  notebookQuoteHeight: number;
 }
 
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
@@ -53,6 +57,8 @@ export const DEFAULT_READER_SETTINGS: ReaderSettings = {
   footerPages: true,
   focusAid: "none",
   autoScrollSpeed: 60,
+  notebookPanelWidth: 460,
+  notebookQuoteHeight: 120,
 };
 
 export interface PageTurnOption {
@@ -113,6 +119,8 @@ export const READER_LIMITS = {
   paragraphSpacing: { min: 0, max: 2 },
   letterSpacing: { min: 0, max: 0.12 },
   autoScrollSpeed: { min: 20, max: 200 },
+  notebookPanelWidth: { min: 320, max: 720 },
+  notebookQuoteHeight: { min: 48, max: 240 },
 } as const;
 
 const KEY = "reader.settings";
@@ -167,6 +175,8 @@ function sanitize(raw: unknown): ReaderSettings {
     footerPages: sanitizeBool(obj.footerPages, DEFAULT_READER_SETTINGS.footerPages),
     focusAid: sanitizeEnum(obj.focusAid, FOCUS_AIDS, DEFAULT_READER_SETTINGS.focusAid),
     autoScrollSpeed: clamp(obj.autoScrollSpeed, READER_LIMITS.autoScrollSpeed.min, READER_LIMITS.autoScrollSpeed.max, DEFAULT_READER_SETTINGS.autoScrollSpeed),
+    notebookPanelWidth: clamp(obj.notebookPanelWidth, READER_LIMITS.notebookPanelWidth.min, READER_LIMITS.notebookPanelWidth.max, DEFAULT_READER_SETTINGS.notebookPanelWidth),
+    notebookQuoteHeight: clamp(obj.notebookQuoteHeight, READER_LIMITS.notebookQuoteHeight.min, READER_LIMITS.notebookQuoteHeight.max, DEFAULT_READER_SETTINGS.notebookQuoteHeight),
   };
 }
 

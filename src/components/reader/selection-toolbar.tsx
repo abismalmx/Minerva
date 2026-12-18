@@ -1,7 +1,7 @@
 /**
  * Barra flotante sobre la selección de texto del libro: resaltados en 5
  * colores predeterminados más colores personalizables por el usuario,
- * RAE (solo palabra), Wikipedia (nombre/concepto), Anotar
+ * Diccionario según el idioma de Minerva (solo palabra), Wikipedia (nombre/concepto), Anotar
  * (cita → cuaderno) y Guardar (entidad en el inspector).
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -9,6 +9,7 @@ import { BookOpen, Check, Copy, Globe, NotebookPen, Palette, UserPlus } from "lu
 
 import { HIGHLIGHT_HEX } from "../../lib/foliate";
 import { HIGHLIGHT_COLORS, type HighlightColor, type HighlightPresetColor } from "../../types";
+import { useLanguage } from "../../lib/language";
 
 export interface SelectionInfo {
   text: string;
@@ -57,6 +58,7 @@ export interface SelectionToolbarProps {
   onHighlight: (color: HighlightColor) => void;
   onNote: () => void;
   onRae: () => void;
+  onMerriamWebster: () => void;
   onWiki: () => void;
   onEntity: () => void;
   onCopy?: () => void;
@@ -68,10 +70,13 @@ export function SelectionToolbar({
   onHighlight,
   onNote,
   onRae,
+  onMerriamWebster,
   onWiki,
   onEntity,
   onCopy,
 }: SelectionToolbarProps) {
+  const { t, language } = useLanguage();
+  const dictionaryLabel = language === "en" ? "Merriam-Webster" : "RAE";
   const isWord = selection.text.trim().split(/\s+/).length === 1;
   const [customColors, setCustomColors] = useState<string[]>(() => getStoredCustomColors());
   const [copied, setCopied] = useState(false);
@@ -143,7 +148,11 @@ export function SelectionToolbar({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      title={disabled ? "Selecciona una sola palabra para consultar la RAE" : label}
+      title={
+        disabled
+            ? t(language === "en" ? "Selecciona una sola palabra para consultar Merriam-Webster" : "Selecciona una sola palabra para consultar la RAE")
+          : label
+      }
       className="inline-flex h-8.5 items-center gap-2 rounded-control px-2.5 text-[13px] font-medium text-ink transition-colors hover:bg-surface-raised active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40 sm:h-8 sm:gap-1.5 sm:px-2 sm:text-xs"
     >
       {icon}
@@ -184,7 +193,7 @@ export function SelectionToolbar({
     >
       <div
         role="toolbar"
-        aria-label="Acciones sobre la selección"
+        aria-label={t("Acciones sobre la selección")}
         className="assemble flex w-max max-w-[calc(100vw-20px)] flex-col items-center justify-center gap-1.5 rounded-panel border border-border-subtle bg-surface px-3 py-2 shadow-[0_4px_16px_var(--minerva-shadow),0_20px_40px_-15px_var(--minerva-shadow)] sm:max-w-[min(94vw,560px)] sm:flex-row sm:gap-2 sm:rounded-control sm:px-3 sm:py-1.5"
         style={{ "--assemble-from": isNearTop ? "translateY(-6px)" : "translateY(6px)" } as CSSProperties}
       >
@@ -216,8 +225,8 @@ export function SelectionToolbar({
           ))}
 
           <label
-            title="Elegir color personalizado"
-            aria-label="Elegir color personalizado"
+            title={t("Elegir color personalizado")}
+            aria-label={t("Elegir color personalizado")}
             className="relative inline-flex h-6.5 w-6.5 cursor-pointer items-center justify-center rounded-full border border-dashed border-border-strong text-ink-muted transition-all hover:scale-115 hover:border-accent hover:text-accent focus-within:ring-2 focus-within:ring-accent sm:h-5.5 sm:w-5.5"
           >
             <Palette aria-hidden className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
@@ -238,7 +247,7 @@ export function SelectionToolbar({
         {/* Fila de acciones */}
         <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
           {action(
-            copied ? "Copiado" : "Copiar",
+            t(copied ? "Copiado" : "Copiar"),
             copied ? (
               <Check aria-hidden className="h-4 w-4 text-accent sm:h-3.5 sm:w-3.5" />
             ) : (
@@ -246,10 +255,15 @@ export function SelectionToolbar({
             ),
             () => void handleCopy(),
           )}
-          {action("RAE", <BookOpen aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onRae, !isWord)}
+          {action(
+            dictionaryLabel,
+            <BookOpen aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />,
+            language === "en" ? onMerriamWebster : onRae,
+            !isWord,
+          )}
           {action("Wikipedia", <Globe aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onWiki)}
-          {action(hasNote ? "Abrir nota" : "Anotar", <NotebookPen aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onNote)}
-          {action("Guardar", <UserPlus aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onEntity)}
+          {action(t(hasNote ? "Abrir nota" : "Anotar"), <NotebookPen aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onNote)}
+          {action(t("Guardar"), <UserPlus aria-hidden className="h-4 w-4 sm:h-3.5 sm:w-3.5" />, onEntity)}
         </div>
       </div>
     </div>

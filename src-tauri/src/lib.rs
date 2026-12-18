@@ -12,9 +12,10 @@ use commands::backup::{
     backup_restore_file, backup_store_file, backup_suggestions, backup_write,
 };
 use commands::books::{delete_book_files, hash_file, import_book, import_book_bytes, save_cover};
+use commands::clipboard::read_clipboard_image;
 use commands::export::export_markdown;
 use commands::lookup::{
-    fetch_article, lookup_wikipedia, lookup_word, save_entity_image, search_commons,
+    fetch_article, lookup_merriam_word, lookup_wikipedia, lookup_word, save_entity_image, search_commons,
 };
 use commands::storage::{ensure_storage_layout, storage_paths};
 
@@ -48,8 +49,10 @@ pub fn run() {
             import_book_bytes,
             save_cover,
             delete_book_files,
+            read_clipboard_image,
             export_markdown,
             lookup_word,
+            lookup_merriam_word,
             lookup_wikipedia,
             fetch_article,
             search_commons,

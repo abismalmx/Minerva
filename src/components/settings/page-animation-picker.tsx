@@ -21,7 +21,7 @@ interface PageAnimationPickerProps {
   onChange: (value: PageTurn) => void;
 }
 
-function PagePreview({ kind, playing, tick }: { kind: PageTurn; playing: boolean; tick: number }) {
+function PagePreview({ kind, playing, tick, language }: { kind: PageTurn; playing: boolean; tick: number; language: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const host = hostRef.current;
@@ -39,11 +39,21 @@ function PagePreview({ kind, playing, tick }: { kind: PageTurn; playing: boolean
       context.fillRect(0, 0, width, height);
       context.fillStyle = theme.getPropertyValue("--minerva-ink").trim() || "#29251f";
       context.font = "bold 13px Georgia";
-      context.fillText(next ? "El viaje continúa" : "Un nuevo capítulo", 16, 24);
+      context.fillText(
+        language === "en"
+          ? (next ? "The journey continues" : "A new chapter")
+          : (next ? "El viaje continúa" : "Un nuevo capítulo"),
+        16,
+        24,
+      );
       context.font = "10px Georgia";
       const lines = next
-        ? ["La luz entraba por la ventana.", "Al otro lado del río, el camino", "seguía entre árboles y jardines.", "Era el comienzo de otra historia."]
-        : ["Abrió el libro y siguió leyendo.", "Cada página guardaba un lugar", "al que siempre podía regresar.", "Afuera, la tarde caía despacio."];
+        ? (language === "en"
+            ? ["Light came in through the window.", "Across the river, the road", "wound between trees and gardens.", "It was the start of another story."]
+            : ["La luz entraba por la ventana.", "Al otro lado del río, el camino", "seguía entre árboles y jardines.", "Era el comienzo de otra historia."])
+        : (language === "en"
+            ? ["Opened the book and kept reading.", "Each page held a place", "they could always return to.", "Outside, the afternoon faded slowly."]
+            : ["Abrió el libro y siguió leyendo.", "Cada página guardaba un lugar", "al que siempre podía regresar.", "Afuera, la tarde caía despacio."]);
       lines.forEach((line, index) => context.fillText(line, 16, 43 + index * 15));
       context.fillStyle = theme.getPropertyValue("--minerva-accent").trim() || "#b48a37";
       context.fillText(next ? "13" : "12", width - 28, height - 12);
@@ -77,7 +87,7 @@ function PagePreview({ kind, playing, tick }: { kind: PageTurn; playing: boolean
       animation.dispose();
       host.replaceChildren();
     };
-  }, [kind, playing, tick]);
+  }, [kind, playing, tick, language]);
   return <div ref={hostRef} data-kind={kind} aria-hidden
     className="page-preview relative h-36 w-full overflow-hidden rounded-lg border border-border-strong bg-canvas" />;
 }
@@ -174,7 +184,7 @@ export function PageAnimationPicker({ value, onChange }: PageAnimationPickerProp
                   : "border-border-strong bg-surface hover:border-accent/60",
               )}
             >
-              <PagePreview kind={option.value} playing={playing === option.value} tick={playTick} />
+              <PagePreview kind={option.value} playing={playing === option.value} tick={playTick} language={language} />
               <span className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-ink">{language === "en" ? ({ instant: "Instant", slide: "Slide", fade: "Fade", cover: "Cover", flip: "Flip", book: "Real book" } as Record<string, string>)[option.value] : option.label}</span>
                 {selected && (

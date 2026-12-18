@@ -19,6 +19,7 @@ import {
 } from "../../lib/lookup";
 import { avatarSrc, cn } from "../../lib/utils";
 import { ENTITY_TYPES, type BookWithProgress, type Entity, type EntityType } from "../../types";
+import { useLanguage } from "../../lib/language";
 
 const TYPE_LABELS: Record<EntityType, string> = {
   character: "Personaje",
@@ -53,6 +54,7 @@ function errorMessage(cause: unknown): string {
 }
 
 export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArticle }: EntityDetailProps) {
+  const { t, language } = useLanguage();
   const [name, setName] = useState(entity.name);
   const [entityType, setEntityType] = useState<EntityType>(entity.entityType);
   const [aliases, setAliases] = useState(entity.aliases ?? "");
@@ -119,7 +121,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
     setWikiBusy(true);
     setWikiError(null);
     try {
-      const result = await lookupWikipedia(query, book.language ?? "es");
+      const result = await lookupWikipedia(query, language);
       if (result.kind === "summary") {
         setWikiCandidates([]);
         patch({
@@ -224,13 +226,13 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
         <button
           type="button"
           onClick={onBack}
-          aria-label="Volver a la galería"
+          aria-label={t("Volver a la galería")}
           className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
         >
           <ArrowLeft aria-hidden className="h-4 w-4" />
         </button>
         <span className="font-mono text-[10px] uppercase tracking-wide text-ink-muted">
-          {TYPE_LABELS[entity.entityType]}
+          {t(TYPE_LABELS[entity.entityType])}
         </span>
         <button
           type="button"
@@ -242,7 +244,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
           className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[11px] text-ink-muted transition-colors hover:bg-danger/10 hover:text-danger"
         >
           <Trash2 aria-hidden className="h-3.5 w-3.5" />
-          {confirming ? "¿Seguro?" : "Eliminar"}
+          {t(confirming ? "¿Seguro?" : "Eliminar")}
         </button>
       </div>
 
@@ -251,7 +253,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
           {avatar ? (
             <img
               src={avatar}
-              alt={`Avatar de ${entity.name}`}
+              alt={`${t("Avatar")} ${entity.name}`}
               className="h-20 w-20 shrink-0 rounded-panel object-cover ring-1 ring-border-subtle"
             />
           ) : (
@@ -266,18 +268,18 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              aria-label="Nombre de la entidad"
+              aria-label={t("Nombre de la entidad")}
               className="h-9 w-full rounded-control border border-border-strong bg-surface px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent"
             />
             <select
               value={entityType}
               onChange={(event) => setEntityType(event.target.value as EntityType)}
-              aria-label="Tipo de entidad"
+              aria-label={t("Tipo de entidad")}
               className="h-9 w-full appearance-none rounded-control border border-border-strong bg-surface px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {ENTITY_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {TYPE_LABELS[type]}
+                  {t(TYPE_LABELS[type])}
                 </option>
               ))}
             </select>
@@ -286,41 +288,41 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
 
         {entity.imageSourceUrl && (
           <p className="break-words font-mono text-[10px] leading-relaxed text-ink-muted">
-            Imagen: {entity.imageAuthor ?? "autor desconocido"} ·{" "}
-            {entity.imageLicense ?? "licencia no indicada"} ·{" "}
+            {language === "en" ? "Image:" : "Imagen:"} {entity.imageAuthor ?? (language === "en" ? "unknown author" : "autor desconocido")} ·{" "}
+            {entity.imageLicense ?? (language === "en" ? "license not specified" : "licencia no indicada")} ·{" "}
             <a
               href={entity.imageSourceUrl}
               target="_blank"
               rel="noreferrer noopener"
               className="text-accent underline-offset-2 hover:underline"
             >
-              fuente
+              {t("fuente")}
             </a>
           </p>
         )}
 
         <label className="flex flex-col gap-1.5">
           <span className="font-mono text-[11px] uppercase tracking-wide text-ink-muted">
-            Alias en el texto (separados por coma)
+            {t("Alias en el texto (separados por coma)")}
           </span>
           <input
             value={aliases}
             onChange={(event) => setAliases(event.target.value)}
-            placeholder="p. ej. Schopenhauer, el filósofo"
+            placeholder={language === "en" ? "e.g. Schopenhauer, the philosopher" : "p. ej. Schopenhauer, el filósofo"}
             className="h-9 w-full rounded-control border border-border-strong bg-surface px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
         </label>
 
         <label className="flex flex-col gap-1.5">
           <span className="font-mono text-[11px] uppercase tracking-wide text-ink-muted">
-            Descripción
+            {t("Descripción")}
           </span>
           <textarea
             ref={descriptionRef}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={8}
-            aria-label="Descripción de la entidad"
+            aria-label={t("Descripción de la entidad")}
             className="max-h-[60vh] min-h-40 w-full resize-y overflow-y-auto rounded-panel border border-border-strong bg-surface px-3 py-2 text-xs leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
         </label>
@@ -332,14 +334,14 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
             </h4>
             <Button variant="outline" size="sm" disabled={wikiBusy} onClick={() => void fetchWiki(name || entity.name)}>
               <RefreshCw aria-hidden className={cn("h-3.5 w-3.5", wikiBusy && "animate-spin")} />
-              Buscar
+              {t("Buscar")}
             </Button>
           </div>
           {wikiError && <p className="text-xs text-danger">{wikiError}</p>}
           {entity.wikiSummary ? (
             <p className="text-xs leading-relaxed text-ink">{entity.wikiSummary}</p>
           ) : (
-            <p className="text-xs text-ink-muted">Sin resumen guardado.</p>
+            <p className="text-xs text-ink-muted">{t("Sin resumen guardado.")}</p>
           )}
           {entity.wikiUrl && (
             <button
@@ -350,12 +352,12 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
               className="inline-flex items-center gap-1.5 self-start text-xs text-accent underline-offset-2 hover:underline"
             >
               <BookOpen aria-hidden className="h-3.5 w-3.5" />
-              Abrir artículo
+              {t("Abrir artículo")}
             </button>
           )}
           {wikiCandidates.length > 0 && (
             <div className="flex flex-col gap-1">
-              <p className="text-xs text-ink-muted">Varios significados; elige uno:</p>
+              <p className="text-xs text-ink-muted">{t("Varios significados; elige uno:")}</p>
               {wikiCandidates.map((candidate) => (
                 <button
                   key={candidate.title}
@@ -378,7 +380,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
             </h4>
             <Button variant="outline" size="sm" disabled={raeBusy} onClick={() => void fetchRae(name || entity.name)}>
               <RefreshCw aria-hidden className={cn("h-3.5 w-3.5", raeBusy && "animate-spin")} />
-              Buscar
+              {t("Buscar")}
             </Button>
           </div>
           {raeError && <p className="text-xs text-danger">{raeError}</p>}
@@ -387,7 +389,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
               {entity.raeDefinition}
             </p>
           ) : (
-            <p className="text-xs text-ink-muted">Sin definición guardada.</p>
+            <p className="text-xs text-ink-muted">{t("Sin definición guardada.")}</p>
           )}
           {raeSuggestions.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -408,7 +410,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
         <section className="flex flex-col gap-2.5 border-t border-border-subtle pt-3">
           <div className="flex items-center justify-between gap-2">
             <h4 className="font-display text-xs font-bold uppercase tracking-[0.08em] text-ink-muted">
-              Imágenes (Búsqueda Web)
+              {t("Imágenes (Búsqueda Web)")}
             </h4>
             <Button
               variant="outline"
@@ -418,7 +420,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
               className="h-7 text-xs"
             >
               <ImagePlus aria-hidden className="h-3.5 w-3.5" />
-              Buscar
+              {t("Buscar")}
             </Button>
           </div>
 
@@ -436,14 +438,14 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
                     void fetchImages(imageSearchQuery);
                   }
                 }}
-                placeholder="Buscar imágenes en la web…"
+                placeholder={t("Buscar imágenes en la web…")}
                 className="h-8 w-full rounded-control border border-border-subtle bg-surface-raised pl-8 pr-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={() => setShowCustomUrlInput((v) => !v)}
-              title="Pegar URL directa de imagen"
+              title={t("Pegar URL directa de imagen")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-border-subtle text-ink-muted hover:border-accent hover:text-accent"
             >
               <LinkIcon aria-hidden className="h-3.5 w-3.5" />
@@ -462,7 +464,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
                     void saveFromUrl(customImageUrl);
                   }
                 }}
-                placeholder="Pegar enlace de imagen (https://...)"
+                placeholder={t("Pegar enlace de imagen (https://...)")}
                 className="h-7 flex-1 rounded-control border border-border-subtle bg-surface px-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
               <Button
@@ -472,14 +474,14 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
                 onClick={() => void saveFromUrl(customImageUrl)}
                 className="h-7 px-2.5 text-xs"
               >
-                Guardar
+                {t("Guardar")}
               </Button>
             </div>
           )}
 
           {imgError && <p className="text-xs text-danger">{imgError}</p>}
           {imgBusy && candidates.length === 0 && (
-            <p className="text-xs text-ink-muted" role="status">Buscando imágenes…</p>
+            <p className="text-xs text-ink-muted" role="status">{t("Buscando imágenes…")}</p>
           )}
           {candidates.length > 0 && (
             <div className="grid grid-cols-2 gap-2">
@@ -506,7 +508,7 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
             </div>
           )}
           <p className="text-[10px] leading-relaxed text-ink-muted">
-            Imágenes directas de la web y Wikipedia. Toca cualquier imagen para seleccionarla como avatar o pega un enlace directo.
+            {t("Imágenes directas de la web y Wikipedia. Toca cualquier imagen para seleccionarla como avatar o pega un enlace directo.")}
           </p>
         </section>
       </div>

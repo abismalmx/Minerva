@@ -5,9 +5,11 @@
  */
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { invoke } from "@tauri-apps/api/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
+import type { JSONContent } from "@tiptap/core";
 import {
   ArrowLeft,
   Bold,
@@ -35,10 +37,25 @@ import { copyText, readClipboardText } from "../../lib/clipboard";
 import { noteToMarkdown } from "../../lib/note-markdown";
 import { parseNoteJson } from "../../lib/note-text";
 import { normalizeTags } from "../../lib/tags";
+import { isTauri } from "../../lib/platform";
 import { cn } from "../../lib/utils";
 import type { Note } from "../../types";
 import type { Chapter } from "./notebook-panel";
 import { TagInput } from "./tag-input";
+import { isSafeNoteImageSource, NoteImage } from "./note-image";
+import { useLanguage } from "../../lib/language";
+
+const MAX_PASTED_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function fileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("No se pudo leer la imagen."));
+    reader.onerror = () => reject(reader.error ?? new Error("No se pudo leer la imagen."));
+    reader.readAsDataURL(file);
+  });
+}
 
 export interface NoteEditorProps {
   note: Note;
@@ -89,6 +106,7 @@ export function NoteEditor({
   onClose,
   onJump,
 }: NoteEditorProps) {
+  const { t } = useLanguage();
   const noteRef = useRef(note);
   noteRef.current = note;
   const onSaveRef = useRef(onSave);
@@ -113,13 +131,27 @@ export function NoteEditor({
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      NoteImage,
       Placeholder.configure({
-        placeholder: note.cfiAnchor ? "Escribe tu nota…" : "Escribe tu apunte…",
+        placeholder: note.cfiAnchor ? t("Escribe tu nota…") : t("Escribe tu apunte…"),
       }),
     ],
     content: parseNoteJson(note.contentJson),
     editable: false,
-    editorProps: { attributes: { class: "note-prose min-h-[180px]" } },
+    editorProps: {
+      attributes: { class: "note-prose min-h-[180px]" },
+      handlePaste: (view, event) => {
+        const images = Array.from(event.clipboardData?.items ?? [])
+          .filter((item) => item.type.startsWith("image/"))
+          .map((item) => item.getAsFile())
+          .filter((file): file is File => file !== null);
+        if (images.length === 0) return false;
+        event.preventDefault();
+        const { from, to } = view.state.selection;
+        void insertImages(images, { from, to });
+        return true;
+      },
+    },
     onUpdate: ({ editor: current }) => {
       const json = current.getJSON();
       const updated: Note = {
@@ -196,10 +228,10 @@ export function NoteEditor({
         ? editor.state.doc.textBetween(from, to, "\n")
         : editor.getText({ blockSeparator: "\n" });
     if (!text.trim()) {
-      showClipboardNotice("No hay texto que copiar.");
+      showClipboardNotice(t("No hay texto que copiar."));
       return;
     }
-    showClipboardNotice((await copyText(text)) ? "Texto copiado." : "No se pudo copiar.");
+    showClipboardNotice((await copyText(text)) ? t("Texto copiado.") : t("No se pudo copiar."));
   }
 
   function insertPlainText(text: string) {
@@ -213,19 +245,94 @@ export function NoteEditor({
     editor.chain().focus().insertContent(safe).run();
   }
 
+  async function insertImages(files: File[], position?: number | { from: number; to: number }) {
+    if (!editor) return;
+    const accepted = files.filter(
+      (file) =>
+        ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) &&
+        file.size <= MAX_PASTED_IMAGE_BYTES,
+    );
+    if (accepted.length === 0) {
+      showClipboardNotice(t("La imagen supera 5 MB o su formato no es compatible."));
+      return;
+    }
+    try {
+      const sources = await Promise.all(accepted.map(fileAsDataUrl));
+      insertImageSources(sources, position, accepted.map((file) => file.name || "Imagen pegada"));
+    } catch {
+      showClipboardNotice(t("No se pudo pegar la imagen."));
+    }
+  }
+
+  function insertImageSources(
+    sources: string[],
+    position?: number | { from: number; to: number },
+    alts: string[] = [],
+  ) {
+    if (!editor) return;
+    const content: JSONContent[] = sources
+      .filter(isSafeNoteImageSource)
+      .map((src, index) => ({
+        type: "image",
+        attrs: { src, alt: alts[index] || "Imagen pegada" },
+      }));
+    if (content.length === 0) return;
+    try {
+      const chain = editor.chain().focus();
+      if (position !== undefined) chain.setTextSelection(position);
+      chain.insertContent(content).run();
+      showClipboardNotice("Imagen pegada.");
+    } catch {
+      showClipboardNotice(t("No se pudo pegar la imagen."));
+    }
+  }
+
   async function pasteText() {
     if (!editor) return;
+    const nativeImage = window.MinervaNative?.readClipboardImage?.();
+    if (nativeImage && isSafeNoteImageSource(nativeImage)) {
+      insertImageSources([nativeImage]);
+      return;
+    }
+    if (isTauri) {
+      try {
+        const desktopImage = await invoke<string | null>("read_clipboard_image");
+        if (desktopImage && isSafeNoteImageSource(desktopImage)) {
+          insertImageSources([desktopImage]);
+          return;
+        }
+      } catch {
+        // En navegador o en plataformas sin lectura nativa se intenta la API web.
+      }
+    }
+    try {
+      const clipboardItems = await navigator.clipboard?.read?.();
+      const imageFiles: File[] = [];
+      for (const item of clipboardItems ?? []) {
+        const imageType = item.types.find((type) => type.startsWith("image/"));
+        if (imageType) {
+          const blob = await item.getType(imageType);
+          imageFiles.push(new File([blob], "imagen-pegada", { type: blob.type }));
+        }
+      }
+      if (imageFiles.length > 0) {
+        await insertImages(imageFiles);
+        return;
+      }
+    } catch {
+      // Algunos WebView permiten pegar con Ctrl+V pero bloquean la lectura web.
+    }
     const text = await readClipboardText();
     if (text === null || text === "") {
       // El navegador/WebView puede negar la lectura del portapapeles: se
       // ofrece pegarla a mano con Ctrl+V, que siempre funciona en un textarea.
       setPasteDraft("");
       setPasteFallbackOpen(true);
-      showClipboardNotice("Pega aquí con Ctrl+V y pulsa «Insertar».");
+      showClipboardNotice(t("Pega aquí con Ctrl+V y pulsa «Insertar»."));
       return;
     }
     insertPlainText(text);
-    showClipboardNotice("Pegado.");
+    showClipboardNotice(t("Pegado."));
   }
 
   function setChapter(value: string) {
@@ -251,7 +358,7 @@ export function NoteEditor({
         <button
           type="button"
           onClick={onClose}
-          aria-label={note.cfiAnchor ? "Volver a la lista de notas" : "Volver a la lista de apuntes"}
+          aria-label={t(note.cfiAnchor ? "Volver a la lista de notas" : "Volver a la lista de apuntes")}
           className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -260,10 +367,10 @@ export function NoteEditor({
           value={note.chapterIndex === null ? "global" : String(note.chapterIndex)}
           onChange={(event) => setChapter(event.target.value)}
           disabled={!editing}
-          aria-label="Capítulo de la nota"
+          aria-label={t("Capítulo de la nota")}
           className="h-8 min-w-0 flex-1 appearance-none rounded-control border border-border-strong bg-surface px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
         >
-          <option value="global">Todo el libro</option>
+          <option value="global">{t("Todo el libro")}</option>
           {chapters.map((chapter) => (
             <option key={chapter.index} value={chapter.index}>
               {chapter.title}
@@ -272,13 +379,13 @@ export function NoteEditor({
         </select>
         <div
           role="group"
-          aria-label="Modo del editor"
+          aria-label={t("Modo del editor")}
           className="flex h-8 shrink-0 items-center gap-0.5 rounded-control bg-surface-raised p-0.5"
         >
           <button
             type="button"
             aria-pressed={!editing}
-            title="Consultar sin modificar la nota"
+            title={t("Consultar sin modificar la nota")}
             onClick={() => setEditing(false)}
             className={cn(
               "inline-flex h-7 items-center gap-1 rounded-control px-2 text-[11px] font-medium transition-colors",
@@ -286,12 +393,12 @@ export function NoteEditor({
             )}
           >
             <Eye aria-hidden className="h-3.5 w-3.5" />
-            Lectura
+            {t("Lectura")}
           </button>
           <button
             type="button"
             aria-pressed={editing}
-            title="Permitir escribir y dar formato"
+            title={t("Permitir escribir y dar formato")}
             onClick={() => setEditing(true)}
             className={cn(
               "inline-flex h-7 items-center gap-1 rounded-control px-2 text-[11px] font-medium transition-colors",
@@ -299,7 +406,7 @@ export function NoteEditor({
             )}
           >
             <Pencil aria-hidden className="h-3.5 w-3.5" />
-            Editar
+            {t("Editar")}
           </button>
         </div>
       </div>
@@ -309,80 +416,80 @@ export function NoteEditor({
           type="button"
           onClick={() => note.cfiAnchor && onJump(note.cfiAnchor)}
           disabled={!note.cfiAnchor}
-          title={note.cfiAnchor ? "Ir al pasaje citado" : "Posición no disponible"}
-          className="mx-3 mt-3 line-clamp-3 border-l border-border-strong pl-2.5 text-left text-xs italic leading-relaxed text-ink-muted transition-colors enabled:hover:text-ink disabled:cursor-default"
+          title={t(note.cfiAnchor ? "Ir al pasaje citado" : "Posición no disponible")}
+          className="note-quote mx-3 mt-3 border-l border-border-strong pl-2.5 text-left text-xs italic leading-relaxed text-ink-muted transition-colors enabled:hover:text-ink disabled:cursor-default"
         >
-          «{note.quotedText}»
+          <span className="note-quote-text">«{note.quotedText}»</span>
           {note.cfiAnchor && <Link2 aria-hidden className="ml-1 inline h-3 w-3" />}
         </button>
       )}
 
       <div className="px-3 pt-3">
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
-          Temas
+          {t("Temas")}
         </p>
         <TagInput
           value={tags}
           suggestions={tagSuggestions}
           onChange={commitTags}
           disabled={!editing}
-          label="Temas de la nota"
-          placeholder="Añadir tema… (#tema/subtema)"
+          label={t("Temas de la nota")}
+          placeholder={t("Añadir tema… (#tema/subtema)")}
         />
       </div>
 
       {editing && (
       <div className="flex flex-wrap items-center gap-0.5 border-b border-border-subtle px-3 py-2">
-        <ToolButton label="Deshacer" disabled={!editor?.can().undo()} onClick={() => chain()?.undo().run()}>
+        <ToolButton label={t("Deshacer")} disabled={!editor?.can().undo()} onClick={() => chain()?.undo().run()}>
           <Undo2 aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Rehacer" disabled={!editor?.can().redo()} onClick={() => chain()?.redo().run()}>
+        <ToolButton label={t("Rehacer")} disabled={!editor?.can().redo()} onClick={() => chain()?.redo().run()}>
           <Redo2 aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <div aria-hidden className="mx-1 h-5 w-px bg-border-subtle" />
-        <ToolButton label="Encabezado 1" active={editor?.isActive("heading", { level: 1 })} onClick={() => chain()?.toggleHeading({ level: 1 }).run()}>
+        <ToolButton label={t("Encabezado 1")} active={editor?.isActive("heading", { level: 1 })} onClick={() => chain()?.toggleHeading({ level: 1 }).run()}>
           <Heading1 aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Encabezado 2" active={editor?.isActive("heading", { level: 2 })} onClick={() => chain()?.toggleHeading({ level: 2 }).run()}>
+        <ToolButton label={t("Encabezado 2")} active={editor?.isActive("heading", { level: 2 })} onClick={() => chain()?.toggleHeading({ level: 2 }).run()}>
           <Heading2 aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Encabezado 3" active={editor?.isActive("heading", { level: 3 })} onClick={() => chain()?.toggleHeading({ level: 3 }).run()}>
+        <ToolButton label={t("Encabezado 3")} active={editor?.isActive("heading", { level: 3 })} onClick={() => chain()?.toggleHeading({ level: 3 }).run()}>
           <Heading3 aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <div aria-hidden className="mx-1 h-5 w-px bg-border-subtle" />
-        <ToolButton label="Negrita" active={editor?.isActive("bold")} onClick={() => chain()?.toggleBold().run()}>
+        <ToolButton label={t("Negrita")} active={editor?.isActive("bold")} onClick={() => chain()?.toggleBold().run()}>
           <Bold aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Cursiva" active={editor?.isActive("italic")} onClick={() => chain()?.toggleItalic().run()}>
+        <ToolButton label={t("Cursiva")} active={editor?.isActive("italic")} onClick={() => chain()?.toggleItalic().run()}>
           <Italic aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Subrayado" active={editor?.isActive("underline")} onClick={() => chain()?.toggleUnderline().run()}>
+        <ToolButton label={t("Subrayado")} active={editor?.isActive("underline")} onClick={() => chain()?.toggleUnderline().run()}>
           <Underline aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Tachado" active={editor?.isActive("strike")} onClick={() => chain()?.toggleStrike().run()}>
+        <ToolButton label={t("Tachado")} active={editor?.isActive("strike")} onClick={() => chain()?.toggleStrike().run()}>
           <Strikethrough aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <div aria-hidden className="mx-1 h-5 w-px bg-border-subtle" />
-        <ToolButton label="Lista de viñetas" active={editor?.isActive("bulletList")} onClick={() => chain()?.toggleBulletList().run()}>
+        <ToolButton label={t("Lista de viñetas")} active={editor?.isActive("bulletList")} onClick={() => chain()?.toggleBulletList().run()}>
           <List aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Lista numerada" active={editor?.isActive("orderedList")} onClick={() => chain()?.toggleOrderedList().run()}>
+        <ToolButton label={t("Lista numerada")} active={editor?.isActive("orderedList")} onClick={() => chain()?.toggleOrderedList().run()}>
           <ListOrdered aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Cita" active={editor?.isActive("blockquote")} onClick={() => chain()?.toggleBlockquote().run()}>
+        <ToolButton label={t("Cita")} active={editor?.isActive("blockquote")} onClick={() => chain()?.toggleBlockquote().run()}>
           <TextQuote aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Código" active={editor?.isActive("codeBlock")} onClick={() => chain()?.toggleCodeBlock().run()}>
+        <ToolButton label={t("Código")} active={editor?.isActive("codeBlock")} onClick={() => chain()?.toggleCodeBlock().run()}>
           <Code aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Separador" onClick={() => chain()?.setHorizontalRule().run()}>
+        <ToolButton label={t("Separador")} onClick={() => chain()?.setHorizontalRule().run()}>
           <Minus aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <div aria-hidden className="mx-1 h-5 w-px bg-border-subtle" />
-        <ToolButton label="Copiar texto" onClick={() => void copyNoteText()}>
+        <ToolButton label={t("Copiar texto")} onClick={() => void copyNoteText()}>
           <Copy aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label="Pegar texto" onClick={() => void pasteText()}>
+        <ToolButton label={t("Pegar texto")} onClick={() => void pasteText()}>
           <ClipboardPaste aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
       </div>
@@ -394,8 +501,7 @@ export function NoteEditor({
             htmlFor="note-paste-fallback"
             className="block text-[11px] leading-relaxed text-ink-muted"
           >
-            El navegador no permite leer el portapapeles. Pega aquí con Ctrl+V y pulsa
-            «Insertar».
+            {t("El navegador no permite leer el portapapeles. Pega aquí con Ctrl+V y pulsa «Insertar».")}
           </label>
           <textarea
             id="note-paste-fallback"
@@ -413,11 +519,11 @@ export function NoteEditor({
                 insertPlainText(pasteDraft);
                 setPasteDraft("");
                 setPasteFallbackOpen(false);
-                showClipboardNotice("Pegado.");
+                showClipboardNotice(t("Pegado."));
               }}
               className="inline-flex h-7 items-center rounded-control bg-accent px-3 text-[11px] font-medium text-accent-contrast transition-colors disabled:opacity-40"
             >
-              Insertar
+              {t("Insertar")}
             </button>
             <button
               type="button"
@@ -427,7 +533,7 @@ export function NoteEditor({
               }}
               className="inline-flex h-7 items-center rounded-control px-2 text-[11px] text-ink-muted transition-colors hover:bg-surface hover:text-ink"
             >
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
         </div>
@@ -436,7 +542,7 @@ export function NoteEditor({
       <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-4">
         {!editing && editor?.isEmpty && (
           <p className="text-sm italic leading-relaxed text-ink-muted">
-            Nota vacía. Pulsa «Editar» para escribir.
+            {t("Nota vacía. Pulsa «Editar» para escribir.")}
           </p>
         )}
         <EditorContent editor={editor} />
@@ -445,8 +551,8 @@ export function NoteEditor({
       <p className="border-t border-border-subtle px-4 py-2 font-mono text-[10px] text-ink-muted" role="status">
         {clipboardNotice ??
           (editing
-            ? "Se guarda solo mientras escribes."
-            : "Modo lectura · pulsa «Editar» para modificar la nota.")}
+            ? t("Se guarda solo mientras escribes.")
+            : t("Modo lectura · pulsa «Editar» para modificar la nota."))}
       </p>
     </div>
   );

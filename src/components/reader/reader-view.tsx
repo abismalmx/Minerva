@@ -78,6 +78,7 @@ import type { Theme } from "../../hooks/useTheme";
 import * as repo from "../../lib/sync/repo";
 import { syncBus } from "../../lib/sync/bootstrap";
 import { matchSectionRanges } from "../../lib/book-search";
+import { useLanguage } from "../../lib/language";
 import { buildReaderCss, resolveHighlightHex } from "../../lib/foliate";
 import { formatPercent } from "../../lib/format";
 import { notePreviewText, parseNoteJson } from "../../lib/note-text";
@@ -196,6 +197,7 @@ function HighlightPopup({
   onTags: (tags: string[]) => void;
   onDelete: () => void;
 }) {
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const currentColor = popup.highlight.color;
@@ -208,19 +210,19 @@ function HighlightPopup({
     >
       <div
         role="toolbar"
-        aria-label="Acciones sobre el resaltado"
+        aria-label={t("Acciones sobre el resaltado")}
         className="assemble flex w-full flex-col gap-1.5 rounded-panel border border-border-subtle bg-surface px-2 py-1.5 shadow-[0_2px_4px_var(--minerva-shadow),0_18px_36px_-18px_var(--minerva-shadow)]"
         style={{ "--assemble-from": "translateY(-6px)" } as CSSProperties}
       >
-        <div role="group" aria-label="Color del resaltado" className="flex flex-wrap items-center justify-center gap-1.5">
+        <div role="group" aria-label={t("Color del resaltado")} className="flex flex-wrap items-center justify-center gap-1.5">
           {[...colors].map((color) => (
             <button
               key={color}
               type="button"
               onClick={() => onColor(color)}
-              aria-label={`Cambiar el resaltado a ${HIGHLIGHT_COLOR_LABELS[color] ?? color}`}
+              aria-label={`${language === "en" ? "Change highlight to" : "Cambiar el resaltado a"} ${t(HIGHLIGHT_COLOR_LABELS[color] ?? color)}`}
               aria-pressed={currentColor === color}
-              title={`Cambiar a ${HIGHLIGHT_COLOR_LABELS[color] ?? color}`}
+              title={`${language === "en" ? "Change to" : "Cambiar a"} ${t(HIGHLIGHT_COLOR_LABELS[color] ?? color)}`}
               className={cn(
                 "h-5 w-5 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                 currentColor === color
@@ -243,16 +245,16 @@ function HighlightPopup({
             className="inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-raised"
           >
             <Copy aria-hidden className="h-3.5 w-3.5" />
-            {copied ? "Copiado" : "Copiar"}
+            {t(copied ? "Copiado" : "Copiar")}
           </button>
           <button
             type="button"
             onClick={onNote}
-            title={hasNote ? "Este pasaje ya tiene una nota" : "Anotar este pasaje"}
+            title={t(hasNote ? "Este pasaje ya tiene una nota" : "Anotar este pasaje")}
             className="inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-raised"
           >
             <NotebookPen aria-hidden className="h-3.5 w-3.5" />
-            {hasNote ? "Abrir nota" : "Anotar"}
+            {t(hasNote ? "Abrir nota" : "Anotar")}
           </button>
           <button
             type="button"
@@ -260,7 +262,7 @@ function HighlightPopup({
             className="inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
           >
             <Trash2 aria-hidden className="h-3.5 w-3.5" />
-            Eliminar
+            {t("Eliminar")}
           </button>
         </div>
 
@@ -268,14 +270,14 @@ function HighlightPopup({
           <div className="flex items-center gap-1.5">
             <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
               <Tags aria-hidden className="h-3 w-3" />
-              Temas
+              {t("Temas")}
             </span>
             {popup.highlight.tags.length > 0 ? (
               <div className="min-w-0 flex-1">
                 <TagChips tags={popup.highlight.tags} compact />
               </div>
             ) : (
-              <span className="min-w-0 flex-1 text-[10px] text-ink-muted">Sin temas</span>
+              <span className="min-w-0 flex-1 text-[10px] text-ink-muted">{t("Sin temas")}</span>
             )}
             <button
               type="button"
@@ -283,15 +285,15 @@ function HighlightPopup({
               aria-expanded={tagsOpen}
               className="inline-flex h-6 shrink-0 items-center rounded-control px-2 text-[11px] font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              {tagsOpen ? "Listo" : popup.highlight.tags.length > 0 ? "Editar" : "Etiquetar"}
+              {t(tagsOpen ? "Listo" : popup.highlight.tags.length > 0 ? "Editar" : "Etiquetar")}
             </button>
           </div>
           {tagsOpen && (
             <TagInput
               compact
               autoFocus
-              label="Temas del resaltado"
-              placeholder="Añadir tema…"
+              label={t("Temas del resaltado")}
+              placeholder={t("Añadir tema…")}
               value={popup.highlight.tags}
               suggestions={tagSuggestions}
               onChange={onTags}
@@ -312,6 +314,7 @@ export function ReaderView({
   onThemeChange,
   onAutoChange,
 }: ReaderViewProps) {
+  const { t, language } = useLanguage();
   const [attempt, setAttempt] = useState(0);
   const { loaded, error, unavailable } = useReaderBook(book, attempt);
   useReadingTimer(loaded ? book.id : null);
@@ -520,7 +523,7 @@ export function ReaderView({
     settingsWrites.current = settingsWrites.current
       .then(() => Promise.all([saveReaderSettings(globalSettings), saveBookReaderSettings(book.id, bookSettings)]))
       .then(() => undefined)
-      .catch(() => setNotice("No se pudieron guardar los ajustes de lectura."));
+      .catch(() => setNotice(t("No se pudieron guardar los ajustes de lectura.")));
   }, [book.id, globalSettings, bookSettings]);
 
   useEffect(() => {
@@ -1617,9 +1620,9 @@ export function ReaderView({
       try {
         await repo.removeBookmark(existing.id);
         setBookmarks((current) => current.filter((entry) => entry.id !== existing.id));
-        setNotice("Marcador eliminado.");
+        setNotice(t("Marcador eliminado."));
       } catch {
-        setNotice("No se pudo eliminar el marcador.");
+        setNotice(t("No se pudo eliminar el marcador."));
       }
       return;
     }
@@ -1633,9 +1636,9 @@ export function ReaderView({
     try {
       const stamped = await repo.addBookmark(bookmark);
       setBookmarks((current) => [...current, stamped]);
-      setNotice("Marcador añadido.");
+      setNotice(t("Marcador añadido."));
     } catch {
-      setNotice("No se pudo guardar el marcador.");
+      setNotice(t("No se pudo guardar el marcador."));
     }
   }, [book.id]);
 
@@ -1745,13 +1748,13 @@ export function ReaderView({
         commitHighlights([...highlightsRef.current, stamped]);
         void viewRef.current
           .addAnnotation({ value: highlight.cfiRange, color })
-          .catch(() => setNotice("No se pudo dibujar el resaltado en el texto."));
+          .catch(() => setNotice(t("No se pudo dibujar el resaltado en el texto.")));
       } catch {
-        setNotice("No se pudo guardar el resaltado; vive solo en esta sesión.");
+        setNotice(t("No se pudo guardar el resaltado; vive solo en esta sesión."));
         commitHighlights([...highlightsRef.current, highlight]);
         void viewRef.current
           .addAnnotation({ value: highlight.cfiRange, color })
-          .catch(() => setNotice("No se pudo dibujar el resaltado en el texto."));
+          .catch(() => setNotice(t("No se pudo dibujar el resaltado en el texto.")));
       }
       setSelection(null);
       clearDocSelection();
@@ -1769,7 +1772,7 @@ export function ReaderView({
       try {
         updated = await repo.updateHighlightColor(current, color);
       } catch {
-        setNotice("No se pudo cambiar el color del resaltado.");
+        setNotice(t("No se pudo cambiar el color del resaltado."));
         return;
       }
       commitHighlights(
@@ -1789,7 +1792,7 @@ export function ReaderView({
           color: updated.color,
         });
       } catch {
-        setNotice("Color guardado, pero no se pudo repintar el resaltado.");
+        setNotice(t("Color guardado, pero no se pudo repintar el resaltado."));
       }
     },
     [commitHighlights],
@@ -1825,7 +1828,7 @@ export function ReaderView({
         try {
           await repo.updateHighlightTags(optimistic, normalized);
         } catch {
-          setNotice("No se pudieron guardar los temas del resaltado.");
+          setNotice(t("No se pudieron guardar los temas del resaltado."));
         }
       });
     },
@@ -1872,7 +1875,7 @@ export function ReaderView({
   }, [selection, chapters, clearDocSelection, openAnchoredNote]);
 
   const lookupFromSelection = useCallback(
-    (kind: "rae" | "wiki") => {
+    (kind: "rae" | "merriam" | "wiki") => {
       if (!selection) return;
       const query =
         kind === "rae"
@@ -1884,6 +1887,11 @@ export function ReaderView({
       clearDocSelection();
     },
     [selection, clearDocSelection],
+  );
+
+  const lookupEnglishDictionaryFromSelection = useCallback(
+    () => lookupFromSelection("merriam"),
+    [lookupFromSelection],
   );
 
   const saveEntityFromSelection = useCallback(async () => {
@@ -1943,9 +1951,9 @@ export function ReaderView({
 
   const openArticle = useCallback(
     (title: string, entityId?: string | null) => {
-      setArticleRequest({ title, lang: book.language ?? "es", entityId: entityId ?? null });
+      setArticleRequest({ title, lang: language, entityId: entityId ?? null });
     },
-    [book.language],
+    [language],
   );
 
   const newEntityFromArticle = useCallback(
@@ -1969,7 +1977,7 @@ export function ReaderView({
         updatedAt: null,
       };
       void saveEntity(entity);
-      setNotice(`Entidad «${entity.name}» guardada.`);
+        setNotice(language === "en" ? `Entity “${entity.name}” saved.` : `Entidad «${entity.name}» guardada.`);
     },
     [book.id, saveEntity],
   );
@@ -1993,7 +2001,7 @@ export function ReaderView({
           wikiUrl: target.wikiUrl ?? pageUrl,
           updatedAt: null,
         });
-        setNotice(`Concepto «${target.name}» ampliado.`);
+        setNotice(language === "en" ? `Concept “${target.name}” expanded.` : `Concepto «${target.name}» ampliado.`);
       } else {
         newEntityFromArticle(articleTitle, text, pageUrl, null);
       }
@@ -2008,7 +2016,7 @@ export function ReaderView({
     try {
       await repo.removeHighlight(book.id, highlight.id);
     } catch {
-      setNotice("No se pudo eliminar el resaltado de la base de datos.");
+      setNotice(t("No se pudo eliminar el resaltado de la base de datos."));
     }
     commitHighlights(
       highlightsRef.current.filter((entry) => entry.id !== highlight.id),
@@ -2094,7 +2102,7 @@ export function ReaderView({
     return (
       <div className="flex h-full min-h-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-border-subtle bg-surface px-3 py-2">
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Volver a la biblioteca (Esc)">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Volver a la biblioteca (Esc)")}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
           </Button>
           <h1 className="truncate font-display text-sm font-bold uppercase tracking-[0.06em]">
@@ -2111,22 +2119,20 @@ export function ReaderView({
                 className="h-16 w-16 object-contain"
               />
               <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
-                Libro de ejemplo
+                {t("Libro de ejemplo")}
               </p>
               <p className="max-w-sm text-sm leading-relaxed text-ink-muted">
-                Este título de la demostración solo está disponible en la aplicación de
-                escritorio. Aquí sí se leen «Ex libris» y los libros de prueba de
-                Pruebas_libros (servidos en local, sin redistribuir).
+                {language === "en" ? "This sample title is only available in the desktop app. The “Ex libris” and Pruebas_libros test books are served locally and are not redistributed." : <>Este título de la demostración solo está disponible en la aplicación de escritorio. Aquí sí se leen «Ex libris» y los libros de prueba de Pruebas_libros (servidos en local, sin redistribuir).</>}
               </p>
-              <Button variant="outline" onClick={onClose}>Volver a la biblioteca</Button>
+              <Button variant="outline" onClick={onClose}>{t("Volver a la biblioteca")}</Button>
             </>
           ) : displayError ? (
             <>
               <TriangleAlert aria-hidden className="h-8 w-8 text-warning" />
               <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
-                No se pudo abrir el libro
+                {t("No se pudo abrir el libro")}
               </p>
-              <p className="max-w-sm text-sm leading-relaxed text-ink-muted">{displayError}</p>
+              <p className="max-w-sm text-sm leading-relaxed text-ink-muted">{t(displayError)}</p>
               <div className="flex gap-2">
                 <Button
                   onClick={() => {
@@ -2134,9 +2140,9 @@ export function ReaderView({
                     setAttempt((current) => current + 1);
                   }}
                 >
-                  Reintentar
+                  {t("Reintentar")}
                 </Button>
-                <Button variant="outline" onClick={onClose}>Volver</Button>
+                <Button variant="outline" onClick={onClose}>{t("Volver")}</Button>
               </div>
             </>
           ) : (
@@ -2147,7 +2153,7 @@ export function ReaderView({
                 aria-hidden
                 className="h-14 w-14 animate-pulse object-contain"
               />
-              <p className="font-mono text-xs text-ink-muted" role="status">Abriendo libro…</p>
+              <p className="font-mono text-xs text-ink-muted" role="status">{t("Abriendo libro…")}</p>
             </>
           )}
         </div>
@@ -2178,7 +2184,7 @@ export function ReaderView({
           )}
           style={{ "--assemble-from": "translateY(-12px)" } as CSSProperties}
         >
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Volver a la biblioteca (Esc)" title="Volver a la biblioteca (Esc)">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("Volver a la biblioteca (Esc)")} title={t("Volver a la biblioteca (Esc)")}>
             <ArrowLeft aria-hidden className="h-4 w-4" />
           </Button>
           <div className="min-w-0 flex-1 pl-1">
@@ -2189,24 +2195,24 @@ export function ReaderView({
               {progress?.chapterTitle ?? book.author}
             </p>
           </div>
-          <div role="group" aria-label="Herramientas de lectura" className="flex shrink-0 items-center gap-0.5">
-            {panelButton("toc", "Índice", <List aria-hidden className="h-4 w-4" />)}
+          <div role="group" aria-label={t("Herramientas de lectura")} className="flex shrink-0 items-center gap-0.5">
+            {panelButton("toc", t("Índice"), <List aria-hidden className="h-4 w-4" />)}
             <div className="hidden md:block">
-              {panelButton("search", "Buscar en el libro (Ctrl+F)", <Search aria-hidden className="h-4 w-4" />)}
+              {panelButton("search", t("Buscar en el libro (Ctrl+F)"), <Search aria-hidden className="h-4 w-4" />)}
             </div>
-            {panelButton("notebook", "Cuaderno (Ctrl+B)", <NotebookPen aria-hidden className="h-4 w-4" />)}
-            <Button variant="ghost" size="icon" title="Tipografía y modo de lectura"
-              aria-label="Tipografía y modo de lectura" aria-expanded={typographyOpen}
+            {panelButton("notebook", t("Cuaderno (Ctrl+B)"), <NotebookPen aria-hidden className="h-4 w-4" />)}
+            <Button variant="ghost" size="icon" title={t("Tipografía y modo de lectura")}
+              aria-label={t("Tipografía y modo de lectura")} aria-expanded={typographyOpen}
               onClick={() => setTypographyOpen(true)}>
               <Type aria-hidden className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Tema de lectura" title={`Tema de lectura · ${THEME_LABELS[theme]}`}
+            <Button variant="ghost" size="icon" aria-label={t("Tema de lectura")} title={`${t("Tema de lectura")} · ${t(THEME_LABELS[theme])}`}
               aria-expanded={themeOpen} className="hidden md:inline-flex"
               onClick={() => setThemeOpen(true)}>
               {theme === "light" || theme === "sepia" ? <Sun aria-hidden size={16} /> : <Moon aria-hidden size={16} />}
             </Button>
             <Popover className="w-60 p-1.5" render={({ open, toggle }) => (
-              <Button ref={moreButtonRef} variant="ghost" size="icon" aria-label="Más opciones de lectura"
+              <Button ref={moreButtonRef} variant="ghost" size="icon" aria-label={t("Más opciones de lectura")}
                 aria-expanded={open} onClick={toggle}>
                 <Ellipsis aria-hidden className="h-5 w-5" />
               </Button>
@@ -2225,18 +2231,18 @@ export function ReaderView({
                 };
                 const marked = bookmarks.some((entry) => entry.cfi === progress?.cfi);
                 return <>
-                  {option("Buscar en el libro", <Search aria-hidden size={16} />, () => showPanel("search"), "md:hidden")}
-                  {option("Inspector de entidades", <Users aria-hidden size={16} />, () => showPanel("inspector"))}
-                  {option(marked ? "Quitar marcador" : "Añadir marcador", <BookmarkIcon aria-hidden size={16} />, () => void toggleBookmark())}
-                  {option("Marcadores", <BookmarkCheck aria-hidden size={16} />, () => showPanel("bookmarks"))}
+                  {option(t("Buscar en el libro"), <Search aria-hidden size={16} />, () => showPanel("search"), "md:hidden")}
+                  {option(t("Inspector de entidades"), <Users aria-hidden size={16} />, () => showPanel("inspector"))}
+                  {option(t(marked ? "Quitar marcador" : "Añadir marcador"), <BookmarkIcon aria-hidden size={16} />, () => void toggleBookmark())}
+                  {option(t("Marcadores"), <BookmarkCheck aria-hidden size={16} />, () => showPanel("bookmarks"))}
                   <div className="my-1 border-t border-border-subtle" />
-                  {option("Tema de lectura", <Sun aria-hidden size={16} />, () => setThemeOpen(true), "md:hidden")}
-                  {option(focusMode ? "Salir de concentración" : "Modo concentración", <Focus aria-hidden size={16} />,
+                  {option(t("Tema de lectura"), <Sun aria-hidden size={16} />, () => setThemeOpen(true), "md:hidden")}
+                  {option(t(focusMode ? "Salir de concentración" : "Modo concentración"), <Focus aria-hidden size={16} />,
                     () => setFocusMode((current) => !current))}
-                  {option(isFullscreen ? "Salir de pantalla completa" : "Pantalla completa",
+                  {option(t(isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"),
                     isFullscreen ? <Minimize2 aria-hidden size={16} /> : <Maximize2 aria-hidden size={16} />,
                     toggleFullscreen, "max-md:hidden")}
-                  {option("Acerca de este libro", <Info aria-hidden size={16} />, () => setAboutOpen(true))}
+                  {option(t("Acerca de este libro"), <Info aria-hidden size={16} />, () => setAboutOpen(true))}
                 </>;
               }}
             </Popover>
@@ -2317,9 +2323,10 @@ export function ReaderView({
               onHighlight={(color) => void addHighlight(color)}
               onNote={noteFromSelection}
               onRae={() => lookupFromSelection("rae")}
+              onMerriamWebster={lookupEnglishDictionaryFromSelection}
               onWiki={() => lookupFromSelection("wiki")}
               onEntity={() => void saveEntityFromSelection()}
-              onCopy={() => setNotice("Texto copiado al portapapeles")}
+              onCopy={() => setNotice(t("Texto copiado al portapapeles"))}
             />
           )}
           {highlightPopup && (
@@ -2351,12 +2358,12 @@ export function ReaderView({
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
                     <NotebookPen aria-hidden className="h-3 w-3" />
-                    {noteCard.notes.length > 1 ? `Notas (${noteCard.notes.length})` : "Nota"}
+                    {noteCard.notes.length > 1 ? (language === "en" ? `Notes (${noteCard.notes.length})` : `Notas (${noteCard.notes.length})`) : t("Nota")}
                   </span>
                   <button
                     type="button"
                     onClick={() => setNoteCard(null)}
-                    aria-label="Cerrar nota"
+                    aria-label={t("Cerrar nota")}
                     className="inline-flex h-5 w-5 items-center justify-center rounded-control text-ink-muted hover:bg-surface-raised hover:text-ink"
                   >
                     <X className="h-3 w-3" />
@@ -2375,7 +2382,7 @@ export function ReaderView({
                           text ? "text-ink" : "italic text-ink-muted",
                         )}
                       >
-                        {text || "Nota sin texto"}
+                        {text || t("Nota sin texto")}
                       </p>
                     );
                   })}
@@ -2443,7 +2450,7 @@ export function ReaderView({
                   <button
                     type="button"
                     onClick={() => setEntityCard(null)}
-                    aria-label="Cerrar tarjeta de entidad"
+                    aria-label={t("Cerrar tarjeta de entidad")}
                     className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
                   >
                     <X aria-hidden className="h-3.5 w-3.5" />
@@ -2474,31 +2481,40 @@ export function ReaderView({
               role="status"
               className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-control border border-warning/40 bg-surface px-4 py-2 text-xs text-ink shadow-[0_8px_24px_-12px_var(--minerva-shadow)]"
             >
-              {notice}
+              {t(notice)}
             </p>
           )}
         </div>
 
         {panel && (
           <aside
-            aria-label={PANEL_TITLES[panel]}
-            className="assemble fixed inset-0 z-40 flex flex-col bg-surface md:static md:z-auto md:w-[360px] md:shrink-0 md:border-l md:border-border-subtle"
-            style={{ "--assemble-from": "translateX(24px)" } as CSSProperties}
+            aria-label={t(PANEL_TITLES[panel])}
+            className={cn(
+              "assemble fixed inset-0 z-40 flex flex-col bg-surface md:shrink-0 md:border-l md:border-border-subtle",
+              panel === "notebook"
+                ? "md:relative md:z-40 md:w-[var(--notebook-panel-width)]"
+                : "md:static md:z-auto md:w-[360px]",
+            )}
+            style={{
+              "--assemble-from": "translateX(24px)",
+              "--notebook-panel-width": `${globalSettings.notebookPanelWidth}px`,
+              "--notebook-quote-height": `${globalSettings.notebookQuoteHeight}px`,
+            } as CSSProperties}
           >
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
               <h2 ref={panelHeadingRef} tabIndex={-1} className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
                 {panel === "notebook"
                   ? notebookTab === "notas"
-                    ? "Notas"
-                    : "Cuaderno"
-                  : PANEL_TITLES[panel]}
+                    ? t("Notas")
+                    : t("Cuaderno")
+                  : t(PANEL_TITLES[panel])}
               </h2>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setPanel(null)}
-                aria-label={`Cerrar ${PANEL_TITLES[panel].toLowerCase()}`}
-                title="Cerrar (Esc)"
+                aria-label={`${language === "en" ? "Close" : "Cerrar"} ${t(PANEL_TITLES[panel]).toLowerCase()}`}
+                title={t("Cerrar (Esc)")}
               >
                 <X aria-hidden className="h-4 w-4" />
               </Button>
@@ -2549,7 +2565,7 @@ export function ReaderView({
                   void repo
                     .removeBookmark(id)
                     .then(() => setBookmarks((current) => current.filter((entry) => entry.id !== id)))
-                    .catch(() => setNotice("No se pudo eliminar el marcador."));
+                    .catch(() => setNotice(t("No se pudo eliminar el marcador.")));
                 }}
                 onUpdateLabel={(id, label) => {
                   void repo
@@ -2558,9 +2574,9 @@ export function ReaderView({
                       setBookmarks((current) =>
                         current.map((b) => (b.id === id ? { ...b, label } : b)),
                       );
-                      setNotice("Título de marcador actualizado.");
+                      setNotice(t("Título de marcador actualizado."));
                     })
-                    .catch(() => setNotice("No se pudo actualizar el marcador."));
+                    .catch(() => setNotice(t("No se pudo actualizar el marcador.")));
                 }}
               />
             )}
@@ -2631,21 +2647,21 @@ export function ReaderView({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Tipografía y modo de lectura"
+            aria-label={t("Tipografía y modo de lectura")}
             onClick={(event) => event.stopPropagation()}
             className="assemble flex max-h-[86vh] w-full max-w-sm flex-col overflow-hidden rounded-panel border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)]"
             style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
           >
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
               <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
-                Tipografía y lectura
+                {t("Tipografía y lectura")}
               </h2>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setTypographyOpen(false)}
-                aria-label="Cerrar tipografía"
-                title="Cerrar (Esc)"
+                aria-label={t("Cerrar tipografía")}
+                title={t("Cerrar (Esc)")}
               >
                 <X aria-hidden className="h-4 w-4" />
               </Button>
@@ -2674,21 +2690,21 @@ export function ReaderView({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Acerca de este libro"
+            aria-label={t("Acerca de este libro")}
             onClick={(event) => event.stopPropagation()}
             className="assemble flex max-h-[86vh] w-full max-w-sm flex-col overflow-hidden rounded-panel border border-border-strong bg-surface shadow-[0_24px_64px_-24px_var(--minerva-shadow)]"
             style={{ "--assemble-from": "translateY(16px)" } as CSSProperties}
           >
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">
               <h2 className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">
-                Acerca de este libro
+                {t("Acerca de este libro")}
               </h2>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setAboutOpen(false)}
-                aria-label="Cerrar acerca de"
-                title="Cerrar (Esc)"
+                aria-label={t("Cerrar acerca de")}
+                title={t("Cerrar (Esc)")}
               >
                 <X aria-hidden className="h-4 w-4" />
               </Button>
@@ -2731,11 +2747,11 @@ export function ReaderView({
             onSeek={navigate}
           />
           <span className="hidden shrink-0 text-right font-mono text-[11px] tabular-nums text-ink-muted sm:block">
-            {chapterPosition ? `Cap. ${chapterPosition.n} de ${chapterPosition.total}` : "—"}
+          {chapterPosition ? (language === "en" ? `Ch. ${chapterPosition.n} of ${chapterPosition.total}` : `Cap. ${chapterPosition.n} de ${chapterPosition.total}`) : "—"}
           </span>
           {remainingPages !== null && (
-            <span className="shrink-0 text-xs text-ink-muted" title="Páginas aproximadas hasta el final del capítulo">
-              {remainingPages === 0 ? "Fin del capítulo" : `≈ ${remainingPages} p. restantes`}
+            <span className="shrink-0 text-xs text-ink-muted" title={t("Páginas aproximadas hasta el final del capítulo")}>
+              {remainingPages === 0 ? t("Fin del capítulo") : (language === "en" ? `≈ ${remainingPages} pages left` : `≈ ${remainingPages} p. restantes`)}
             </span>
           )}
           {settings.footerPages && settings.mode !== "scroll" && (
@@ -2745,20 +2761,20 @@ export function ReaderView({
           )}
           {returnCfi && (
             <Button variant="ghost" size="icon" className="size-9 shrink-0"
-              aria-label="Volver al punto de lectura" title="Volver al punto de lectura"
+              aria-label={t("Volver al punto de lectura")} title={t("Volver al punto de lectura")}
               onClick={() => navigate(returnCfi, false)}>
               <Undo2 aria-hidden size={18} />
             </Button>
           )}
-          <div role="group" aria-label="Cambiar página" className="flex shrink-0 items-center border-l border-border-subtle pl-1 md:pl-2">
+          <div role="group" aria-label={t("Cambiar página")} className="flex shrink-0 items-center border-l border-border-subtle pl-1 md:pl-2">
             <Button variant="ghost" size="icon" className="size-9" disabled={!view}
-              aria-label={rtlPages ? "Avanzar" : "Retroceder"}
-              title={rtlPages ? "Avanzar" : "Retroceder"} onClick={() => pageTurnAt("left")}>
+              aria-label={t(rtlPages ? "Avanzar" : "Retroceder")}
+              title={t(rtlPages ? "Avanzar" : "Retroceder")} onClick={() => pageTurnAt("left")}>
               <ChevronLeft aria-hidden size={18} />
             </Button>
             <Button variant="ghost" size="icon" className="size-9" disabled={!view}
-              aria-label={rtlPages ? "Retroceder" : "Avanzar"}
-              title={rtlPages ? "Retroceder" : "Avanzar"} onClick={() => pageTurnAt("right")}>
+              aria-label={t(rtlPages ? "Retroceder" : "Avanzar")}
+              title={t(rtlPages ? "Retroceder" : "Avanzar")} onClick={() => pageTurnAt("right")}>
               <ChevronRight aria-hidden size={18} />
             </Button>
           </div>

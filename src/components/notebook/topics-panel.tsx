@@ -27,6 +27,7 @@ import { cn } from "../../lib/utils";
 import type { Highlight, Note } from "../../types";
 import type { Chapter } from "./notebook-panel";
 import { TagChips } from "./tag-input";
+import { useLanguage } from "../../lib/language";
 
 export interface TopicsPanelProps {
   notes: Note[];
@@ -136,6 +137,7 @@ export function TopicsPanel({
   onOpenNote,
   onAnnotateHighlight,
 }: TopicsPanelProps) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const allRecords = useMemo(() => [...notes, ...highlights], [notes, highlights]);
   const paths = useMemo(() => collectTagPaths(allRecords), [allRecords]);
@@ -186,7 +188,7 @@ export function TopicsPanel({
     );
   }, [notes, highlights, selectedTag, q, tagQuery]);
 
-  const themeLabel = selectedTag ? `#${selectedTag}` : "Todos los temas";
+  const themeLabel = selectedTag ? `#${selectedTag}` : t("Todos los temas");
 
   return (
     <div className="flex flex-col gap-3 pt-3">
@@ -194,11 +196,10 @@ export function TopicsPanel({
         <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
           <Tags aria-hidden className="h-8 w-8 text-ink-muted/60" />
           <p className="font-display text-sm font-bold uppercase tracking-[0.08em] text-ink-muted">
-            Sin temas todavía
+            {t("Sin temas todavía")}
           </p>
           <p className="max-w-56 text-xs leading-relaxed text-ink-muted">
-            Subraya un pasaje o abre una nota y añade un tema con
-            «#tema/subtema». Aquí se agruparán todos sus textos.
+            {t("Subraya un pasaje o abre una nota y añade un tema con «#tema/subtema». Aquí se agruparán todos sus textos.")}
           </p>
         </div>
       ) : (
@@ -212,16 +213,16 @@ export function TopicsPanel({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar tema, cita o nota"
-              aria-label="Buscar en los temas"
+              placeholder={t("Buscar tema, cita o nota")}
+              aria-label={t("Buscar en los temas")}
               className="h-9 w-full rounded-control border border-border-strong bg-surface pl-8 pr-3 text-xs outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent"
             />
           </div>
 
-          <section aria-label="Árbol de temas">
+          <section aria-label={t("Árbol de temas")}>
             <div className="mb-1 flex items-center justify-between px-1">
               <h3 className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
-                Temas
+                {t("Temas")}
               </h3>
               <span className="font-mono text-[10px] tabular-nums text-ink-muted">
                 {paths.length}
@@ -240,7 +241,7 @@ export function TopicsPanel({
                 )}
               >
                 <Hash aria-hidden className="h-3 w-3 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">Todos</span>
+                <span className="min-w-0 flex-1 truncate">{t("Todos")}</span>
                 <span className="font-mono text-[10px] tabular-nums opacity-70">
                   {todosCount}
                 </span>
@@ -275,7 +276,7 @@ export function TopicsPanel({
             </div>
           </section>
 
-          <section aria-label="Contenido del tema" className="flex flex-col gap-2">
+          <section aria-label={t("Contenido del tema")} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2 px-1">
               <h3 className="min-w-0 truncate font-display text-xs font-bold uppercase tracking-[0.08em] text-ink">
                 {themeLabel}
@@ -288,16 +289,16 @@ export function TopicsPanel({
             {entries.length === 0 ? (
               <p className="rounded-panel border border-border-subtle bg-surface px-3 py-6 text-center text-xs leading-relaxed text-ink-muted">
                 {q
-                  ? "Nada coincide con la búsqueda en este tema."
+                  ? t("Nada coincide con la búsqueda en este tema.")
                   : selectedTag
-                    ? "Este tema aún no tiene pasajes ni notas."
-                    : "Añade temas a tus subrayados y notas para verlos aquí."}
+                    ? t("Este tema aún no tiene pasajes ni notas.")
+                    : t("Añade temas a tus subrayados y notas para verlos aquí.")}
               </p>
             ) : (
               entries.map((entry) => {
                 const chapter =
                   entry.chapterIndex === null
-                    ? "Libro completo"
+                    ? t("Libro completo")
                     : (chapters.find((item) => item.index === entry.chapterIndex)?.title ??
                       `Sección ${entry.chapterIndex + 1}`);
                 const body = entry.note ? noteBody(entry.note) : "";
@@ -314,7 +315,7 @@ export function TopicsPanel({
                           <NotebookPen aria-hidden className="h-3 w-3 shrink-0 text-accent" />
                         )}
                         <span className="truncate">
-                          {entry.kind === "highlight" ? "Pasaje" : "Nota"} · {chapter}
+                          {t(entry.kind === "highlight" ? "Pasaje" : "Nota")} · {chapter}
                         </span>
                       </span>
                       {entry.highlight && (
@@ -331,7 +332,7 @@ export function TopicsPanel({
                         type="button"
                         disabled={!entry.cfi}
                         onClick={() => entry.cfi && onJump(entry.cfi)}
-                        title={entry.cfi ? "Ir al pasaje citado" : "Posición no disponible"}
+                        title={t(entry.cfi ? "Ir al pasaje citado" : "Posición no disponible")}
                         className="mt-1.5 line-clamp-3 w-full border-l border-border-strong pl-2.5 text-left text-xs italic leading-relaxed text-ink-muted transition-colors enabled:hover:text-ink disabled:cursor-default"
                       >
                         «{entry.quote}»
@@ -378,7 +379,7 @@ export function TopicsPanel({
                           ) : (
                             <NotebookPen aria-hidden className="h-3 w-3" />
                           )}
-                          {entry.kind === "note" && !entry.cfi ? "Editar nota" : "Abrir nota"}
+                          {t(entry.kind === "note" && !entry.cfi ? "Editar nota" : "Abrir nota")}
                         </button>
                       ) : (
                         entry.highlight && (

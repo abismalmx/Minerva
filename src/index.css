@@ -203,6 +203,15 @@
   }
 
   /* Cuaderno TipTap: tipografía rica dentro del panel. */
+  .note-quote {
+    overflow: hidden;
+  }
+  .note-quote-text {
+    display: block;
+    max-height: var(--notebook-quote-height, 120px);
+    overflow: hidden;
+  }
+
   .note-prose {
     outline: none;
     font-size: 0.875rem;
@@ -275,6 +284,27 @@
     pointer-events: none;
     color: var(--minerva-ink-muted);
     opacity: 0.7;
+  }
+  .note-prose .note-image {
+    display: block;
+    max-width: 100%;
+    max-height: 24rem;
+    height: auto;
+    margin: 0.75em 0;
+    border: 1px solid var(--minerva-border-subtle);
+    border-radius: 8px;
+    object-fit: contain;
+  }
+  .note-card-preview {
+    max-height: 7.2em;
+    overflow: hidden;
+    white-space: normal;
+  }
+  .note-preview-block {
+    display: block;
+  }
+  .note-preview-block + .note-preview-block {
+    margin-top: 0.4em;
   }
 
   /* Artículo de Wikipedia dentro del lector: prosa legible y temable. */

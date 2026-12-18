@@ -204,6 +204,90 @@ pub async fn lookup_word(word: String, api_key: Option<String>) -> Result<WordLo
     }
 }
 
+/// Definiciones del Collegiate Dictionary de Merriam-Webster. Su API requiere
+/// una clave personal configurada por el usuario y se llama solo al solicitar
+/// la consulta desde la barra del lector.
+#[tauri::command]
+pub async fn lookup_merriam_word(word: String, api_key: String) -> Result<WordLookup, String> {
+    let trimmed = word.trim().to_lowercase();
+    let key = api_key.trim();
+    if trimmed.is_empty() {
+        return Err("La consulta está vacía.".into());
+    }
+    if key.is_empty() {
+        return Err("MERRIAM_API_KEY_REQUIRED".into());
+    }
+    let encoded_word = percent_encoding::utf8_percent_encode(
+        &trimmed,
+        percent_encoding::NON_ALPHANUMERIC,
+    );
+    let encoded_key = percent_encoding::utf8_percent_encode(
+        key,
+        percent_encoding::NON_ALPHANUMERIC,
+    );
+    let url = format!(
+        "https://www.dictionaryapi.com/api/v3/references/collegiate/json/{encoded_word}?key={encoded_key}"
+    );
+    let response = client()?
+        .get(&url)
+        .send()
+        .await
+        .map_err(|e| format!("Sin conexión o servicio no disponible: {e}"))?;
+    let status = response.status();
+    let body: Value = response
+        .json()
+        .await
+        .map_err(|e| format!("Respuesta no válida de Merriam-Webster: {e}"))?;
+    if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
+        return Err("La clave API de Merriam-Webster no es válida.".into());
+    }
+    if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err("Merriam-Webster alcanzó el límite de consultas de esta clave.".into());
+    }
+    if !status.is_success() {
+        return Err(format!("Merriam-Webster respondió {status}."));
+    }
+
+    let entries = body.as_array().cloned().unwrap_or_default();
+    let suggestions = entries
+        .iter()
+        .filter_map(Value::as_str)
+        .map(str::to_owned)
+        .collect();
+    let meanings = entries
+        .iter()
+        .filter(|entry| entry.is_object())
+        .filter_map(|entry| {
+            let senses: Vec<WordSense> = entry
+                .get("shortdef")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(|description| WordSense {
+                    description: description.to_owned(),
+                    category_labels: entry
+                        .get("fl")
+                        .and_then(Value::as_str)
+                        .map(|label| vec![label.to_owned()])
+                        .unwrap_or_default(),
+                    examples: Vec::new(),
+                    synonyms: Vec::new(),
+                    fields: Vec::new(),
+                })
+                .collect();
+            (!senses.is_empty()).then_some(WordMeaning { origin: None, senses })
+        })
+        .collect();
+
+    Ok(WordLookup {
+        word: trimmed,
+        source: "merriam-webster".into(),
+        meanings,
+        suggestions,
+    })
+}
+
 // ── Wikipedia ────────────────────────────────────────────────────────────
 
 #[derive(Debug, Serialize)]
