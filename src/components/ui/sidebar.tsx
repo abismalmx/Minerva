@@ -9,6 +9,7 @@ import { BookOpen, Settings2 } from "lucide-react";
 import { version } from "../../../package.json";
 import { Button } from "./button";
 import { cn } from "../../lib/utils";
+import { useLanguage } from "../../lib/language";
 
 export interface SidebarProps {
   onOpenLibrary: () => void;
@@ -17,12 +18,13 @@ export interface SidebarProps {
 }
 
 function LibraryButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+  const { t } = useLanguage();
   return (
     <Button
       variant="ghost"
       size="icon"
-      title="Biblioteca"
-      aria-label="Biblioteca"
+      title={t("Biblioteca")}
+      aria-label={t("Biblioteca")}
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={cn(
@@ -36,12 +38,13 @@ function LibraryButton({ active, onClick }: { active: boolean; onClick: () => vo
 }
 
 function SettingsButton({ active, onClick }: { active: boolean; onClick: () => void }) {
+  const { t } = useLanguage();
   return (
     <Button
       variant="ghost"
       size="icon"
-      title="Ajustes"
-      aria-label="Ajustes"
+      title={t("Ajustes")}
+      aria-label={t("Ajustes")}
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={cn(
@@ -81,9 +84,10 @@ export function Sidebar({ onOpenLibrary, onOpenSettings, activeView }: SidebarPr
 }
 
 export function MobileNav({ onOpenLibrary, onOpenSettings, activeView }: SidebarProps) {
+  const { language } = useLanguage();
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={language === "en" ? "Main navigation" : "Navegación principal"}
       className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t border-border-subtle bg-surface md:hidden"
     >
       <LibraryButton active={activeView === "library"} onClick={onOpenLibrary} />

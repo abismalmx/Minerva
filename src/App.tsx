@@ -29,14 +29,9 @@ import { cn } from "./lib/utils";
 import { isAndroid, isTauri } from "./lib/platform";
 import { bootstrapSync, syncBus } from "./lib/sync/bootstrap";
 import type { BookWithProgress } from "./types";
+import { useLanguage } from "./lib/language";
 
 type SortKey = "recent" | "title" | "progress";
-
-const SORT_LABELS: Record<SortKey, string> = {
-  recent: "Recientes",
-  title: "Título",
-  progress: "Progreso",
-};
 
 /** Resumen legible de una importación en lote: un solo aviso para todo. */
 function describeImport(
@@ -77,6 +72,10 @@ function describeImport(
 }
 
 export default function App() {
+  const { language, preference, setPreference, t } = useLanguage();
+  const sortLabels: Record<SortKey, string> = language === "en"
+    ? { recent: "Recent", title: "Title", progress: "Progress" }
+    : { recent: "Recientes", title: "Título", progress: "Progreso" };
   const { theme, auto, setTheme, setAuto } = useTheme();
   const {
     books,
@@ -357,6 +356,8 @@ export default function App() {
             onOpenLibrary={openLibrary}
             onOpenThemeMenu={openThemeMenu}
             onOpenSync={() => setSyncOpen(true)}
+            languagePreference={preference}
+            onLanguageChange={setPreference}
           />
         ) : (
           <>
@@ -372,7 +373,7 @@ export default function App() {
               }
             >
               <h1 className="font-display text-base font-bold uppercase tracking-[0.1em] md:text-lg">
-                Biblioteca
+                {t("Biblioteca")}
               </h1>
 
               
@@ -396,7 +397,7 @@ export default function App() {
                   className="shrink-0"
                 >
                   <RefreshCw aria-hidden className="h-4 w-4" />
-                  Sincronización
+                  {t("Sincronización")}
                   <span
                     aria-hidden
                     className="h-2 w-2 rounded-full"
@@ -423,7 +424,7 @@ export default function App() {
                   className="shrink-0"
                 >
                   <HardDriveDownload aria-hidden className="h-4 w-4" />
-                  Respaldo
+                  {language === "en" ? "Backup" : "Respaldo"}
                   <span
                     aria-hidden
                     className="h-2 w-2 rounded-full"
@@ -443,7 +444,7 @@ export default function App() {
                   className="shrink-0"
                 >
                   <BookPlus aria-hidden className="h-4 w-4" />
-                  {importing ? "Importando…" : "Añadir libro"}
+                  {importing ? t("Importando…") : t("Añadir libro")}
                 </Button>
                 <div className="relative shrink-0 w-44 md:w-56">
                   <Search
@@ -454,8 +455,8 @@ export default function App() {
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Buscar título o autor"
-                    aria-label="Buscar por título o autor"
+                    placeholder={t("Buscar título o autor")}
+                    aria-label={t("Buscar por título o autor")}
                     className="h-10 w-full rounded-control border border-border-strong bg-surface pl-9 pr-3 text-sm outline-none placeholder:text-ink-muted/80 focus-visible:ring-2 focus-visible:ring-accent md:w-56"
                   />
                 </div>
@@ -464,12 +465,12 @@ export default function App() {
                   <select
                     value={sort}
                     onChange={(event) => setSort(event.target.value as SortKey)}
-                    aria-label="Ordenar biblioteca"
+                    aria-label={t("Ordenar biblioteca")}
                     className="h-10 appearance-none rounded-control border border-border-strong bg-surface pl-4 pr-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                    {(Object.keys(sortLabels) as SortKey[]).map((key) => (
                       <option key={key} value={key}>
-                        {SORT_LABELS[key]}
+                        {sortLabels[key]}
                       </option>
                     ))}
                   </select>

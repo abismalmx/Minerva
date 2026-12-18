@@ -14,6 +14,7 @@ import {
 import { createPageAnimation } from "../../lib/page-animation";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
+import { useLanguage } from "../../lib/language";
 
 interface PageAnimationPickerProps {
   value: PageTurn;
@@ -82,6 +83,7 @@ function PagePreview({ kind, playing, tick }: { kind: PageTurn; playing: boolean
 }
 
 export function PageAnimationPicker({ value, onChange }: PageAnimationPickerProps) {
+  const { language } = useLanguage();
   const reduceMotion = useReducedMotion();
   const [playing, setPlaying] = useState<PageTurn | null>(null);
   const [playTick, setPlayTick] = useState(0);
@@ -128,7 +130,7 @@ export function PageAnimationPicker({ value, onChange }: PageAnimationPickerProp
     <div className="flex flex-col gap-3">
       <div
         role="radiogroup"
-        aria-label="Animación al pasar página"
+                aria-label={language === "en" ? "Page turn animation" : "Animación al pasar página"}
         className="grid grid-cols-2 gap-2 lg:grid-cols-3"
       >
         {PAGE_TURN_OPTIONS.map((option, index) => {
@@ -174,15 +176,15 @@ export function PageAnimationPicker({ value, onChange }: PageAnimationPickerProp
             >
               <PagePreview kind={option.value} playing={playing === option.value} tick={playTick} />
               <span className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-ink">{option.label}</span>
+                <span className="text-sm font-semibold text-ink">{language === "en" ? ({ instant: "Instant", slide: "Slide", fade: "Fade", cover: "Cover", flip: "Flip", book: "Real book" } as Record<string, string>)[option.value] : option.label}</span>
                 {selected && (
                   <span className="font-mono text-[10px] uppercase tracking-wide text-accent">
-                    Activa
+                    {language === "en" ? "Active" : "Activa"}
                   </span>
                 )}
               </span>
               <span className="text-[11px] leading-snug text-ink-muted">
-                {option.description}
+                {language === "en" ? ({ instant: "Immediate change, no movement.", slide: "The page slides sideways.", fade: "The page fades out and the next appears.", cover: "The new page covers the previous one.", flip: "The sheet turns with perspective and volume.", book: "The page curls and casts a shadow, like paper." } as Record<string, string>)[option.value] : option.description}
               </span>
             </button>
           );
@@ -196,13 +198,12 @@ export function PageAnimationPicker({ value, onChange }: PageAnimationPickerProp
           onClick={() => play(value)}
         >
           <RotateCcw aria-hidden className="h-4 w-4" />
-          Ver de nuevo
+          {language === "en" ? "Replay" : "Ver de nuevo"}
         </Button>
       )}
       {reduceMotion && (
         <p role="status" className="text-xs leading-relaxed text-ink-muted">
-          El sistema pide movimiento reducido: las páginas cambiarán de forma
-          instantánea. Tu elección se conserva para cuando lo desactives.
+          {language === "en" ? "Reduced motion is enabled: pages will change instantly. Your selection is saved for when you turn it off." : "El sistema pide movimiento reducido: las páginas cambiarán de forma instantánea. Tu elección se conserva para cuando lo desactives."}
         </p>
       )}
     </div>

@@ -15,12 +15,13 @@ import {
   type ReaderSettings,
 } from "../../lib/reader-settings";
 import { PageAnimationPicker } from "./page-animation-picker";
+import { useLanguage, type LanguagePreference } from "../../lib/language";
 
-const THEME_LABELS: Record<Theme, string> = {
-  light: "Claro",
-  sepia: "Sepia",
-  dark: "Oscuro",
-  oled: "OLED",
+const THEME_LABELS: Record<Theme, [string, string]> = {
+  light: ["Light", "Claro"],
+  sepia: ["Sepia", "Sepia"],
+  dark: ["Dark", "Oscuro"],
+  oled: ["OLED", "OLED"],
 };
 
 export interface SettingsViewProps {
@@ -29,6 +30,8 @@ export interface SettingsViewProps {
   onOpenLibrary: () => void;
   onOpenThemeMenu: () => void;
   onOpenSync: () => void;
+  languagePreference: LanguagePreference;
+  onLanguageChange: (value: LanguagePreference) => void;
 }
 
 export function SettingsView({
@@ -37,7 +40,10 @@ export function SettingsView({
   onOpenLibrary,
   onOpenThemeMenu,
   onOpenSync,
+  languagePreference,
+  onLanguageChange,
 }: SettingsViewProps) {
+  const { t, language } = useLanguage();
   const [settings, setSettings] = useState<ReaderSettings | null>(null);
 
   useEffect(() => {
@@ -58,7 +64,8 @@ export function SettingsView({
     });
   }, []);
 
-  const themeLabel = auto ? `Automático · ${THEME_LABELS[theme]}` : THEME_LABELS[theme];
+  const themeName = THEME_LABELS[theme][language === "en" ? 0 : 1];
+  const themeLabel = auto ? `${language === "en" ? "Automatic" : "Automático"} · ${themeName}` : themeName;
 
   return (
     <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-4 pb-24 pt-5 md:px-8 md:pb-8 md:pt-8">
@@ -71,16 +78,16 @@ export function SettingsView({
             className="self-start"
           >
             <ArrowLeft aria-hidden className="h-4 w-4" />
-            Biblioteca
+            {t("Biblioteca")}
           </Button>
           <div className="flex items-center gap-2">
             <Settings2 aria-hidden className="h-5 w-5 text-accent" />
             <div>
               <h1 className="font-display text-xl font-bold uppercase tracking-[0.08em]">
-                Ajustes
+                {t("Ajustes")}
               </h1>
               <p className="text-sm leading-relaxed text-ink-muted">
-                Preferencias globales de lectura, tema y sincronización.
+                {t("Preferencias globales de lectura, tema y sincronización.")}
               </p>
             </div>
           </div>
@@ -95,11 +102,12 @@ export function SettingsView({
               id="settings-lectura"
               className="font-display text-sm font-bold uppercase tracking-[0.08em]"
             >
-              Lectura
+              {t("Lectura")}
             </h2>
             <p className="text-xs leading-relaxed text-ink-muted">
-              Animación al pasar página. La tipografía, los márgenes y el
+              {language === "en" ? "Page turn animation. Typography, margins, and line spacing are adjusted inside the book with the Aa button." : <>Animación al pasar página. La tipografía, los márgenes y el
               interlineado se ajustan dentro del libro con el botón Aa.
+              </>}
             </p>
             {settings?.mode === "scroll" && (
               <p className="mt-1 text-xs leading-relaxed text-accent">
@@ -114,8 +122,8 @@ export function SettingsView({
               onChange={(pageTurn) => updateSettings({ pageTurn })}
             />
           ) : (
-            <p role="status" className="text-sm text-ink-muted">
-              Cargando ajustes…
+              <p role="status" className="text-sm text-ink-muted">
+              {language === "en" ? "Loading settings…" : "Cargando ajustes…"}
             </p>
           )}
         </section>
@@ -131,16 +139,16 @@ export function SettingsView({
                 id="settings-temas"
                 className="font-display text-sm font-bold uppercase tracking-[0.08em]"
               >
-                Tema
+                {t("Tema")}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                Claro, sepia, oscuro, OLED o automático. Actual:{" "}
+                {language === "en" ? "Light, sepia, dark, OLED, or automatic. Current: " : "Claro, sepia, oscuro, OLED o automático. Actual: "}
                 <span className="text-ink">{themeLabel}</span>.
               </p>
             </div>
           </div>
           <Button variant="outline" onClick={onOpenThemeMenu}>
-            Abrir selector de tema
+            {language === "en" ? "Open theme selector" : "Abrir selector de tema"}
           </Button>
         </section>
 
@@ -155,17 +163,32 @@ export function SettingsView({
                 id="settings-sync"
                 className="font-display text-sm font-bold uppercase tracking-[0.08em]"
               >
-                Sincronización
+                {t("Sincronización")}
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                Vincula tus dispositivos con cifrado de extremo a extremo. La
+                {language === "en" ? "Link your devices with end-to-end encryption. Sync stays off until you enable it." :
+                <>Vincula tus dispositivos con cifrado de extremo a extremo. La
                 sincronización permanece desactivada hasta que la actives.
+                </>
+                }
               </p>
             </div>
           </div>
           <Button variant="outline" onClick={onOpenSync}>
-            Abrir Sincronización
+            {language === "en" ? "Open sync" : "Abrir Sincronización"}
           </Button>
+        </section>
+
+        <section aria-labelledby="settings-language" className="flex flex-col gap-4 rounded-panel border border-border-strong bg-surface p-4 md:flex-row md:items-center md:justify-between md:p-5">
+          <div>
+            <h2 id="settings-language" className="font-display text-sm font-bold uppercase tracking-[0.08em]">{language === "en" ? "Language" : "Idioma"}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">{language === "en" ? "Automatic follows your device language. Languages other than English or Spanish use English." : "Automático sigue el idioma de tu dispositivo. Si no es inglés ni español, se usará inglés."}</p>
+          </div>
+          <select aria-label={language === "en" ? "Interface language" : "Idioma de la interfaz"} value={languagePreference} onChange={(event) => onLanguageChange(event.target.value as LanguagePreference)} className="h-10 rounded-control border border-border-strong bg-surface px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <option value="auto">{language === "en" ? "Automatic" : "Automático"}</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
         </section>
       </div>
     </div>
