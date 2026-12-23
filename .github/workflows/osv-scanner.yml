@@ -35,6 +35,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      security-events: write
 
   scan-pr:
     name: OSV-Scanner (new vulnerabilities in PR)
@@ -49,3 +50,4 @@ jobs:
     permissions:
       actions: read
       contents: read
+      security-events: write
