@@ -113,7 +113,7 @@ que seleccionaste y fichas de personas e ideas que quedan marcadas en el texto.
 
 | Objetivo | Necesita |
 | --- | --- |
-| Compilar para escritorio | Node.js 20+, Rust 1.90+ y las dependencias de sistema de Tauri |
+| Compilar para escritorio | Node.js 20+, Rust 1.94+ y las dependencias de sistema de Tauri |
 | Compilar para Android | JDK 21, Android SDK, NDK 28 y `adb` |
 | Solo leer | Nada más: ni cuenta ni conexión |
 

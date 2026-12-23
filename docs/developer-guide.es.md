@@ -73,7 +73,7 @@ corriente en el directorio de datos y el respaldo es un JSON más assets copiado
 
 | Capa | Elección | Dónde |
 | --- | --- | --- |
-| Cáscara | Tauri v2, Rust edición 2024, `rust-version = "1.90"` | `src-tauri/Cargo.toml` |
+| Cáscara | Tauri v2, Rust edición 2024, `rust-version = "1.94"` | `src-tauri/Cargo.toml` |
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4 | `package.json`, `vite.config.ts` |
 | Editor | Tiptap 3 | notas del cuaderno |
 | Motor de lectura | Foliate-js (vendorizado) | `third_party/foliate-js` |
@@ -130,7 +130,7 @@ corriente en el directorio de datos y el respaldo es un JSON más assets copiado
 ### 3.1 Requisitos
 
 - Node.js 20+ y npm.
-- Rust 1.90+ con las dependencias de sistema de Tauri v2. En Fedora:
+- Rust 1.94+ con las dependencias de sistema de Tauri v2. En Fedora:
 
   ```bash
   sudo dnf install -y webkit2gtk4.1-devel gtk3-devel librsvg2-devel \

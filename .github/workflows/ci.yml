@@ -46,8 +46,8 @@ jobs:
 
       - name: Install Rust toolchain
         run: |
-          rustup toolchain install 1.90.0 --profile minimal
-          rustup default 1.90.0
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup default 1.94.0
 
       - name: Run checks and tests
         run: npm test

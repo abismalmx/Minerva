@@ -224,7 +224,7 @@ escáneres de vulnerabilidades, pentests ni auditorías externas.
 
 | Objetivo | Necesita |
 | --- | --- |
-| Escritorio | Node.js 20+, Rust 1.90+ y las [dependencias de sistema de Tauri v2](https://tauri.app/start/prerequisites/) |
+| Escritorio | Node.js 20+, Rust 1.94+ y las [dependencias de sistema de Tauri v2](https://tauri.app/start/prerequisites/) |
 | Paquetes Linux | `webkit2gtk4.1-devel`, `gtk3-devel`, `librsvg2-devel`, `libxdo-devel`, `openssl-devel` (nombres de Fedora) |
 | Android | JDK 21, Android SDK + build-tools, NDK 28 y `adb` |
 | Vista previa web | Solo Node.js 20+, sin toolchain de Rust |

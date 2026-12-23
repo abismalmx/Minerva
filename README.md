@@ -218,7 +218,7 @@ external audits here.
 
 | Target | Needs |
 | --- | --- |
-| Desktop | Node.js 20+, Rust 1.90+, [Tauri v2 system dependencies](https://tauri.app/start/prerequisites/) |
+| Desktop | Node.js 20+, Rust 1.94+, [Tauri v2 system dependencies](https://tauri.app/start/prerequisites/) |
 | Linux packages | `webkit2gtk4.1-devel`, `gtk3-devel`, `librsvg2-devel`, `libxdo-devel`, `openssl-devel` (Fedora names) |
 | Android | JDK 21, Android SDK + build-tools, NDK 28, `adb` |
 | Web preview | Node.js 20+ only — no Rust toolchain |
