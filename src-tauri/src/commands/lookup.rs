@@ -664,6 +664,13 @@ fn image_host_allowed(url: &str) -> bool {
             if h == "localhost" || h.ends_with(".localhost") || h.ends_with(".local") {
                 return false;
             }
+            let wiki_host = h == "wikipedia.org"
+                || h.ends_with(".wikipedia.org")
+                || h == "wikimedia.org"
+                || h.ends_with(".wikimedia.org");
+            if !wiki_host {
+                return false;
+            }
             if let Ok(ip) = h.parse::<std::net::IpAddr>() {
                 return match ip {
                     std::net::IpAddr::V4(v4) => !v4.is_loopback() && !v4.is_private() && !v4.is_link_local(),
