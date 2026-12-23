@@ -113,7 +113,7 @@ people and ideas that stay marked in the text.
 
 | Target | Needs |
 | --- | --- |
-| Desktop build | Node.js 20+, Rust 1.90+ and the Tauri system dependencies |
+| Desktop build | Node.js 20+, Rust 1.94+ and the Tauri system dependencies |
 | Android build | JDK 21, Android SDK, NDK 28 and `adb` |
 | Just reading | Nothing else — no account, no connection |
 

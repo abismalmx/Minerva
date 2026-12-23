@@ -1,0 +1,11 @@
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+reason = "zbus_names 4.x is reported as unmaintained and has no fixed release. Keep this exception only while tauri-plugin-opener requires zbus 5; remove it when opener supports zbus 6."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+reason = "zvariant 5.x is reported as unmaintained and has no fixed release. Keep this exception only while tauri-plugin-opener requires zbus 5; remove it when opener supports zbus 6."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+reason = "zvariant_derive 5.x is reported as unmaintained and has no fixed release. Keep this exception only while tauri-plugin-opener requires zbus 5; remove it when opener supports zbus 6."

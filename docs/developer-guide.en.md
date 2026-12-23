@@ -73,7 +73,7 @@ plus copied assets.
 
 | Layer | Choice | Notes |
 | --- | --- | --- |
-| Shell | Tauri v2, Rust edition 2024, `rust-version = "1.90"` | `src-tauri/Cargo.toml` |
+| Shell | Tauri v2, Rust edition 2024, `rust-version = "1.94"` | `src-tauri/Cargo.toml` |
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4 | `package.json`, `vite.config.ts` |
 | Editor | Tiptap 3 | notebook notes |
 | Reading engine | Foliate-js (vendored) | `third_party/foliate-js` |
@@ -130,7 +130,7 @@ plus copied assets.
 ### 3.1 Prerequisites
 
 - Node.js 20+ and npm.
-- Rust 1.90+ with the Tauri v2 system dependencies. On Fedora:
+- Rust 1.94+ with the Tauri v2 system dependencies. On Fedora:
 
   ```bash
   sudo dnf install -y webkit2gtk4.1-devel gtk3-devel librsvg2-devel \
