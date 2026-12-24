@@ -6,10 +6,14 @@
 
 use serde::Serialize;
 use serde_json::Value;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, ToSocketAddrs};
+use std::sync::Arc;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
-const USER_AGENT: &str = "Minerva/0.1 (lector EPUB local-first; sin telemetría)";
+// Debe ser ASCII visible: http >= 1.6 rechaza bytes no ASCII en HeaderValue
+// y reqwest lo convierte en un error de construcción del cliente.
+const USER_AGENT: &str = "Minerva/0.1 (lector EPUB local-first; sin telemetria)";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 fn client() -> Result<reqwest::Client, String> {
@@ -649,37 +653,123 @@ pub async fn search_commons(query: String) -> Result<Vec<ImageCandidate>, String
 
 // ── Descarga de avatar con validación de seguridad (SSRF) ────────────────
 
+const INVALID_IMAGE_URL: &str =
+    "La URL de la imagen no es válida o apunta a una red privada.";
+const MAX_IMAGE_REDIRECTS: usize = 5;
+
+/// Rechaza direcciones que no son enroutables a Internet (loopback, redes
+/// privadas, link-local, CGNAT, multicast, reservadas y equivalentes IPv6).
+fn is_public_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => {
+            let [a, b, c, _] = v4.octets();
+            !(a == 0
+                || a == 10
+                || a == 127
+                || (a == 100 && (64..=127).contains(&b))
+                || (a == 169 && b == 254)
+                || (a == 172 && (16..=31).contains(&b))
+                || (a == 192 && b == 0 && c == 0)
+                || (a == 192 && b == 0 && c == 2)
+                || (a == 192 && b == 168)
+                || (a == 198 && (b == 18 || b == 19))
+                || (a == 198 && b == 51 && c == 100)
+                || (a == 203 && b == 0 && c == 113)
+                || a >= 224)
+        }
+        IpAddr::V6(v6) => {
+            let s = v6.segments();
+            let loopback = s == [0, 0, 0, 0, 0, 0, 0, 1];
+            let unspecified = s == [0, 0, 0, 0, 0, 0, 0, 0];
+            let multicast = (s[0] & 0xff00) == 0xff00;
+            let unique_local = (s[0] & 0xfe00) == 0xfc00;
+            let link_local = (s[0] & 0xffc0) == 0xfe80;
+            if loopback || unspecified || multicast || unique_local || link_local {
+                return false;
+            }
+            let embedded = |hi: u16, lo: u16| {
+                Ipv4Addr::new((hi >> 8) as u8, (hi & 0xff) as u8, (lo >> 8) as u8, (lo & 0xff) as u8)
+            };
+            // IPv4-mapped (::ffff:a.b.c.d) e IPv4-compatible (::a.b.c.d).
+            if s[0] == 0 && s[1] == 0 && s[2] == 0 && s[3] == 0 && s[4] == 0 {
+                if s[5] == 0xffff || (s[5] == 0 && (s[6] != 0 || s[7] != 0)) {
+                    return is_public_ip(IpAddr::V4(embedded(s[6], s[7])));
+                }
+            }
+            true
+        }
+    }
+}
+
 fn image_host_allowed(url: &str) -> bool {
     let parsed = match reqwest::Url::parse(url) {
         Ok(parsed) => parsed,
         Err(_) => return false,
     };
-    if parsed.scheme() != "https" {
+    if parsed.scheme() != "https"
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+    {
         return false;
     }
     match parsed.host_str() {
         Some(host) => {
-            let h = host.to_lowercase();
-            // Prohibir acceso a localhost y redes privadas (prevención SSRF)
-            if h == "localhost" || h.ends_with(".localhost") || h.ends_with(".local") {
-                return false;
+            let h = host
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .to_lowercase();
+            if let Ok(ip) = h.parse::<IpAddr>() {
+                return is_public_ip(ip);
             }
-            let wiki_host = h == "wikipedia.org"
-                || h.ends_with(".wikipedia.org")
-                || h == "wikimedia.org"
-                || h.ends_with(".wikimedia.org");
-            if !wiki_host {
+            if h.is_empty()
+                || !h.contains('.')
+                || h.ends_with('.')
+                || h == "localhost"
+                || h.ends_with(".localhost")
+                || h.ends_with(".local")
+                || h.ends_with(".internal")
+                || h.ends_with(".localdomain")
+                || h.ends_with(".lan")
+                || h.ends_with(".home")
+                || h.ends_with(".arpa")
+            {
                 return false;
-            }
-            if let Ok(ip) = h.parse::<std::net::IpAddr>() {
-                return match ip {
-                    std::net::IpAddr::V4(v4) => !v4.is_loopback() && !v4.is_private() && !v4.is_link_local(),
-                    std::net::IpAddr::V6(v6) => !v6.is_loopback(),
-                };
             }
             true
         }
         None => false,
+    }
+}
+
+/// Resuelve DNS y descarta IPs privadas/locales en el momento de conectar,
+/// evitando SSRF y DNS rebinding al descargar imágenes de hosts arbitrarios.
+struct PublicImageResolver;
+
+impl reqwest::dns::Resolve for PublicImageResolver {
+    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+        let host = name.as_str().to_owned();
+        Box::pin(async move {
+            let resolved = tauri::async_runtime::spawn_blocking(move || {
+                (host.as_str(), 0u16)
+                    .to_socket_addrs()
+                    .map(|addresses| addresses.collect::<Vec<SocketAddr>>())
+            })
+            .await
+            .map_err(|error| Box::new(error) as Box<dyn std::error::Error + Send + Sync>)?
+            .map_err(|error| Box::new(error) as Box<dyn std::error::Error + Send + Sync>)?;
+            let public: Vec<SocketAddr> = resolved
+                .into_iter()
+                .filter(|address| is_public_ip(address.ip()))
+                .collect();
+            if public.is_empty() {
+                return Err(Box::new(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    "el host de la imagen no resuelve a una dirección pública",
+                )) as Box<dyn std::error::Error + Send + Sync>);
+            }
+            Ok(Box::new(public.into_iter()) as reqwest::dns::Addrs)
+        })
     }
 }
 
@@ -705,35 +795,58 @@ fn avatar_size_ok(current: usize, incoming: usize) -> bool {
     (current as u64).saturating_add(incoming as u64) <= MAX_AVATAR_DOWNLOAD_BYTES
 }
 
-/// Cliente dedicado a imágenes con seguimiento de hasta 5 redirects (necesario
-/// para CDNs de imágenes de la web).
+/// Cliente dedicado a imágenes: solo resuelve IP públicas y no sigue
+/// redirecciones automáticamente (se validan hop a hop en save_entity_image).
 fn image_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(TIMEOUT)
-        .redirect(reqwest::redirect::Policy::limited(5))
+        .redirect(reqwest::redirect::Policy::none())
+        .dns_resolver(Arc::new(PublicImageResolver))
         .build()
         .map_err(|e| format!("No se pudo iniciar el cliente de red: {e}"))
 }
 
-/// Descarga una imagen de Wikimedia al almacén local de avatares.
-#[tauri::command]
-pub async fn save_entity_image(
-    app: AppHandle,
-    book_id: String,
-    entity_id: String,
-    url: String,
-) -> Result<String, String> {
-    crate::commands::books::validate_id(&book_id)?;
-    crate::commands::books::validate_id(&entity_id)?;
-    if !image_host_allowed(&url) {
-        return Err("Solo se admiten imágenes de Wikipedia o Wikimedia Commons.".into());
+/// Descarga una imagen pública siguiendo redirecciones solo hacia hosts
+/// públicos, con tope de tamaño. Devuelve los bytes sin validar el formato.
+async fn download_image_bytes(url: &str) -> Result<Vec<u8>, String> {
+    let client = image_client()?;
+    let mut current = reqwest::Url::parse(url.trim()).map_err(|_| INVALID_IMAGE_URL.to_owned())?;
+    let mut response = None;
+    for redirect in 0..=MAX_IMAGE_REDIRECTS {
+        if !image_host_allowed(current.as_str()) {
+            return Err(INVALID_IMAGE_URL.into());
+        }
+        let res = client
+            .get(current.clone())
+            .header(reqwest::header::ACCEPT, "image/*")
+            .send()
+            .await
+            .map_err(|e| format!("No se pudo descargar la imagen: {e}"))?;
+        if res.status().is_redirection() {
+            if redirect == MAX_IMAGE_REDIRECTS {
+                return Err("La imagen redirige demasiadas veces.".into());
+            }
+            let location = res
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .and_then(|value| value.to_str().ok())
+                .ok_or_else(|| "La imagen redirigió a una URL no válida.".to_owned())?;
+            current = current
+                .join(location)
+                .map_err(|_| INVALID_IMAGE_URL.to_owned())?;
+            continue;
+        }
+        if !res.status().is_success() {
+            return Err(format!(
+                "No se pudo descargar la imagen: el servidor respondió {}.",
+                res.status()
+            ));
+        }
+        response = Some(res);
+        break;
     }
-    let mut response = image_client()?
-        .get(&url)
-        .send()
-        .await
-        .map_err(|e| format!("No se pudo descargar la imagen: {e}"))?;
+    let mut response = response.ok_or_else(|| "No se pudo descargar la imagen.".to_owned())?;
     if let Some(len) = response.content_length() {
         if len > MAX_AVATAR_DOWNLOAD_BYTES {
             return Err("La imagen supera el tamaño máximo permitido (10 MiB).".into());
@@ -750,6 +863,20 @@ pub async fn save_entity_image(
         }
         bytes.extend_from_slice(&chunk);
     }
+    Ok(bytes)
+}
+
+/// Descarga una imagen pública al almacén local de avatares.
+#[tauri::command]
+pub async fn save_entity_image(
+    app: AppHandle,
+    book_id: String,
+    entity_id: String,
+    url: String,
+) -> Result<String, String> {
+    crate::commands::books::validate_id(&book_id)?;
+    crate::commands::books::validate_id(&entity_id)?;
+    let bytes = download_image_bytes(&url).await?;
     let ext = image_extension(&url, &bytes)
         .ok_or_else(|| "La imagen no es jpg, png ni webp.".to_owned())?;
 
@@ -820,15 +947,43 @@ mod tests {
     }
 
     #[test]
-    fn image_whitelist_rejects_foreign_hosts_and_schemes() {
+    fn image_host_allows_public_web_hosts_and_blocks_private_targets() {
         assert!(image_host_allowed("https://upload.wikimedia.org/x.jpg"));
         assert!(image_host_allowed("https://thumb.wikimedia.org/x.jpg"));
         assert!(image_host_allowed("https://es.wikipedia.org/x.jpg"));
-        assert!(!image_host_allowed("https://evil.com/x.jpg"));
-        assert!(!image_host_allowed("https://wikimedia.org.evil.com/x.jpg"));
+        assert!(image_host_allowed("https://tse1.mm.bing.net/th?id=x"));
+        assert!(image_host_allowed("https://cdn.example.com/foto.jpg?w=800"));
+        assert!(image_host_allowed("https://8.8.8.8/img.png"));
         assert!(!image_host_allowed("http://upload.wikimedia.org/x.jpg"));
         assert!(!image_host_allowed("file:///etc/passwd"));
         assert!(!image_host_allowed("no es url"));
+        assert!(!image_host_allowed("https://localhost/x.jpg"));
+        assert!(!image_host_allowed("https://foo.local/x.jpg"));
+        assert!(!image_host_allowed("https://intranet/x.jpg"));
+        assert!(!image_host_allowed("https://127.0.0.1/x.jpg"));
+        assert!(!image_host_allowed("https://10.0.0.5/x.jpg"));
+        assert!(!image_host_allowed("https://172.16.0.1/x.jpg"));
+        assert!(!image_host_allowed("https://192.168.1.1/x.jpg"));
+        assert!(!image_host_allowed("https://169.254.169.254/latest/meta-data"));
+        assert!(!image_host_allowed("https://100.64.0.1/x.jpg"));
+        assert!(!image_host_allowed("https://[::1]/x.jpg"));
+        assert!(!image_host_allowed("https://[fe80::1]/x.jpg"));
+        assert!(!image_host_allowed("https://[fc00::1]/x.jpg"));
+        assert!(!image_host_allowed("https://[::ffff:127.0.0.1]/x.jpg"));
+        assert!(!image_host_allowed("https://user:pass@example.com/x.jpg"));
+        assert!(!image_host_allowed("https://example.com:8443/x.jpg"));
+    }
+
+    #[test]
+    fn public_ip_filter_rejects_non_routable_ranges() {
+        assert!(is_public_ip("8.8.8.8".parse().unwrap()));
+        assert!(is_public_ip("2606:4700:4700::1111".parse().unwrap()));
+        assert!(!is_public_ip("127.0.0.1".parse().unwrap()));
+        assert!(!is_public_ip("10.0.0.1".parse().unwrap()));
+        assert!(!is_public_ip("169.254.169.254".parse().unwrap()));
+        assert!(!is_public_ip("::1".parse().unwrap()));
+        assert!(!is_public_ip("fd00::1".parse().unwrap()));
+        assert!(!is_public_ip("::ffff:192.168.1.1".parse().unwrap()));
     }
 
     #[test]
@@ -850,6 +1005,16 @@ mod tests {
             Some("png")
         );
         assert_eq!(image_extension("x.jpg", b"basura"), None);
+    }
+
+    #[test]
+    fn clients_build_with_valid_user_agent() {
+        assert!(
+            USER_AGENT.is_ascii(),
+            "USER_AGENT debe ser ASCII visible para poder usarse como header HTTP"
+        );
+        client().expect("el cliente de consultas debe construirse");
+        image_client().expect("el cliente de imágenes debe construirse");
     }
 
     #[test]

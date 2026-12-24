@@ -198,7 +198,15 @@ export function EntityDetail({ entity, book, onSave, onDelete, onBack, onOpenArt
     setImgBusy(true);
     setImgError(null);
     try {
-      const path = await saveEntityImage(book.id, entity.id, candidate.url);
+      let path: string;
+      try {
+        path = await saveEntityImage(book.id, entity.id, candidate.url);
+      } catch (primaryError) {
+        // Algunos hosts bloquean la descarga directa; la miniatura del
+        // buscador (Bing/Wikipedia) suele estar accesible y sirve de respaldo.
+        if (!candidate.thumbUrl || candidate.thumbUrl === candidate.url) throw primaryError;
+        path = await saveEntityImage(book.id, entity.id, candidate.thumbUrl);
+      }
       patch({
         avatarLocalPath: path,
         imageSourceUrl: candidate.sourceUrl,

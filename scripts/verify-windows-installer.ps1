@@ -7,6 +7,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$expectedVersion = (Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) 'src-tauri/tauri.windows.conf.json') -Raw | ConvertFrom-Json).version
+if (-not $expectedVersion) { throw 'No se pudo leer la versión esperada de tauri.windows.conf.json.' }
 $installer = (Resolve-Path -LiteralPath $Installer).Path
 $name = Split-Path -Leaf $installer
 
@@ -77,8 +79,8 @@ if ($metadata) {
 
 $vi = (Get-Item -LiteralPath $exe).VersionInfo
 Write-Host "Versión del binario: FileVersion=$($vi.FileVersion) ProductVersion=$($vi.ProductVersion)"
-if ($vi.ProductVersion -and $vi.ProductVersion -notlike '*1.0.9*') {
-  throw "ProductVersion inesperado: $($vi.ProductVersion)"
+if ($vi.ProductVersion -and $vi.ProductVersion -notlike "*$expectedVersion*") {
+  throw "ProductVersion inesperado: $($vi.ProductVersion) (esperado $expectedVersion)"
 }
 
 $dataDir = Join-Path $env:APPDATA 'minerva'
