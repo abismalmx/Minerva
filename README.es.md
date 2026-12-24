@@ -2,7 +2,7 @@
 
 <img src="docs/assets/minerva-logo.png" alt="Minerva" width="140" height="140" />
 
-# Minerva — lee, anota y estudia tus EPUB
+# Minerva — lector de libros EPUB
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -11,8 +11,11 @@
 [![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
 
-**Lee con atención. Conserva tus ideas. Encuentra cada nota junto al pasaje que la inspiró.**  
-Minerva reúne tus libros EPUB y un cuaderno de estudio con notas, citas y conceptos vinculados a la lectura. Tu biblioteca y tus apuntes permanecen en tu dispositivo; la sincronización cifrada entre equipos es opcional.
+**Análisis de versiones:** [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20APK-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/efcd32890cb40f15d02df506ea7ff69a0531eb8067e74c4863907df8d8f7e1b0?nocache=1) [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20AppImage-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/81ba1b11a748e93c45f37cbd886a46d9df8d69a7b4c94fe39f1cc7579e40211a?nocache=1)<br>
+[![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20APK-16A085)](https://hybrid-analysis.com/sample/efcd32890cb40f15d02df506ea7ff69a0531eb8067e74c4863907df8d8f7e1b0) [![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20AppImage-16A085)](https://hybrid-analysis.com/sample/81ba1b11a748e93c45f37cbd886a46d9df8d69a7b4c94fe39f1cc7579e40211a)
+
+**Lee a tu ritmo. Guarda tus ideas. Vuelve a cada nota desde el pasaje que la inspiró.**  
+Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda citas e ideas vinculadas a cada pasaje; tu biblioteca permanece en tu dispositivo y la sincronización cifrada entre equipos es opcional.
 
 <p>
   <a href="README.md">English</a> | <strong>Español</strong>
@@ -181,6 +184,22 @@ sube tu biblioteca a ningún sitio.
   existe el saneado y hay que conservarlo al actualizar el motor.
 - **Capacidades acotadas.** La ventana de Tauri solo alcanza `$APPDATA/**`; no
   hay permisos de shell ni de procesos arbitrarios.
+
+### Informes antivirus
+
+Minerva es un lector EPUB legítimo, no es malware. Los hallazgos del AppImage
+que muestra Hybrid Analysis son falsos positivos provocados por el arranque y
+cierre normales de una aplicación Linux:
+
+- `setsid` inicia la aplicación en su propia sesión para que funcione separada
+  de la terminal desde la que se abrió.
+- La salida de comandos se redirige a `/dev/null` para que el lanzador y sus
+  procesos auxiliares no llenen la terminal durante el inicio normal.
+- `SIGTERM` permite cerrar un proceso de forma ordenada al salir la aplicación
+  o su lanzador.
+
+Estas operaciones sirven para abrir y cerrar el AppImage. Minerva las usa para
+ejecutar su lector, no para ocultar actividad maliciosa ni dañar el sistema.
 
 ### Pruebas de seguridad incluidas
 

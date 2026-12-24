@@ -2499,6 +2499,7 @@ export function ReaderView({
               "--assemble-from": "translateX(24px)",
               "--notebook-panel-width": `${globalSettings.notebookPanelWidth}px`,
               "--notebook-quote-height": `${globalSettings.notebookQuoteHeight}px`,
+              bottom: "var(--minerva-keyboard-inset, 0px)",
             } as CSSProperties}
           >
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle p-4">

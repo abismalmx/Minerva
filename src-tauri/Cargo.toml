@@ -1,6 +1,6 @@
 [package]
 name = "minerva"
-version = "1.0.8"
+version = "1.0.9"
 description = "Minerva — Lector de EPUB local-first con cuaderno enrichecido"
 authors = ["Minerva"]
 edition = "2024"
