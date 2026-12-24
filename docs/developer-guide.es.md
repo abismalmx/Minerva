@@ -686,10 +686,10 @@ ventana, diálogos nativos), el empaquetado para macOS/Windows y iOS.
 
 ## 18. Licencias y avisos de terceros
 
-El código original de Minerva se ofrece para uso sin fines comerciales conforme
-a `LICENSE`. El uso comercial requiere autorización expresa y previa por escrito
-del titular. Los componentes de terceros conservan sus propios términos. Al
-tocar material de terceros:
+El código original de Minerva usa PolyForm Noncommercial 1.0.0 en `LICENSE`.
+No concede derechos de uso comercial; ese uso requiere autorización expresa y
+previa por escrito del titular. Los componentes de terceros conservan sus
+propios términos. Al tocar material de terceros:
 
 - Conserva los avisos de origen, incluido `third_party/foliate-js/LICENSE` y el
   aviso MIT incrustado en `src/lib/page-turn/pageFlipModel.ts`.

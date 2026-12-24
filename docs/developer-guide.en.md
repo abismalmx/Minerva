@@ -670,10 +670,10 @@ native dialogs), macOS/Windows packaging, and iOS.
 
 ## 18. Licensing and third-party notices
 
-Minerva's original code is available for non-commercial use under
-`LICENSE`. Commercial use requires prior express written authorization from
-the copyright holder. Third-party components keep their own terms. When you
-touch third-party material:
+Minerva's original code uses PolyForm Noncommercial 1.0.0 in `LICENSE`.
+Commercial use is not granted and requires separate express written
+authorization from the licensor. Third-party components keep their own terms.
+When you touch third-party material:
 
 - Keep upstream notices intact, including `third_party/foliate-js/LICENSE`
   and the embedded MIT notice in `src/lib/page-turn/pageFlipModel.ts`.

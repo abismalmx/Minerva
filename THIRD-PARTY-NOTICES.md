@@ -1,8 +1,9 @@
 # Third-party notices
 
-Minerva's original code is available for non-commercial use under
-[LICENSE](LICENSE). Third-party material included in the project keeps its own
-terms and notices.
+Minerva's original code is licensed under PolyForm Noncommercial 1.0.0
+([LICENSE](LICENSE)). Commercial use is not granted by that license and
+requires separate express written authorization from the licensor. Third-party
+material included in the project keeps its own terms and notices.
 
 ## Foliate-js (vendored reading engine)
 

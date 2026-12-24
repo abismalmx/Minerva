@@ -6,7 +6,7 @@
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![License](https://img.shields.io/badge/License-Non--commercial-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-PolyForm%20NC%201.0.0-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-no%20telemetry-brightgreen)](#privacy-and-security-model)
 [![Security tests](https://img.shields.io/badge/Security%20tests-included-blue)](#security-tests)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%C2%B7%20Android-lightgrey)](#install)
@@ -28,7 +28,7 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   <br>
   📜 <strong>Third-party notices:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
-  ⚖️ <strong>License:</strong> <a href="LICENSE">Non-commercial</a>
+  ⚖️ <strong>License:</strong> <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
   <br>
   ▶️ <strong>Presentation video:</strong> <a href="docs/assets/minerva-presentation-en.mp4">English (MP4)</a>
 </p>
@@ -404,10 +404,12 @@ Windows.
 
 ## License
 
-Minerva is available for **non-commercial use** under the terms in
-[LICENSE](LICENSE). Commercial use requires prior express written
-authorization from the copyright holder. Third-party components and assets
-remain subject to their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Minerva's original code is licensed under **PolyForm Noncommercial 1.0.0**. It
+permits noncommercial purposes and the personal and organizational uses listed
+in the license. It does not grant commercial-use rights; commercial use requires
+separate express written authorization from the licensor at
+<abismalmx.splurge748@8shield.net>. Third-party components and assets retain
+their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 

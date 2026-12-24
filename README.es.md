@@ -6,7 +6,7 @@
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![Licencia](https://img.shields.io/badge/Licencia-Uso%20no%20comercial-blue.svg)](LICENSE)
+[![Licencia](https://img.shields.io/badge/Licencia-PolyForm%20NC%201.0.0-blue.svg)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/Privacidad-sin%20telemetr%C3%ADa-brightgreen)](#privacidad-y-modelo-de-seguridad)
 [![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
@@ -28,7 +28,7 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   <br>
   📜 <strong>Avisos de terceros:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
-  ⚖️ <strong>Licencia:</strong> <a href="LICENSE">Uso no comercial</a>
+  ⚖️ <strong>Licencia:</strong> <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
   <br>
   ▶️ <strong>Video de presentación:</strong> <a href="docs/assets/minerva-presentacion-es.mp4">Español (MP4)</a>
 </p>
@@ -418,10 +418,13 @@ Windows.
 
 ## Licencia
 
-Minerva se ofrece para **uso sin fines comerciales** conforme a los términos de
-[LICENSE](LICENSE). El uso comercial requiere autorización expresa y previa por
-escrito del titular de los derechos. Los componentes y recursos de terceros
-conservan sus propias licencias; consulta [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+El código original de Minerva se distribuye bajo **PolyForm Noncommercial
+1.0.0**. Permite fines no comerciales y los usos personales e institucionales
+que enumera la licencia. No concede derechos de uso comercial; ese uso requiere
+autorización expresa y previa por escrito del titular, en
+<abismalmx.splurge748@8shield.net>. Los componentes y recursos de terceros
+conservan sus propios términos; consulta
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
