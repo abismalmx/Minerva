@@ -1,4 +1,4 @@
-import { PageCurlRenderer } from "./readest/pageCurl";
+import { PageCurlRenderer } from "./page-turn/pageCurl";
 import type { PageTurn } from "./reader-settings";
 
 export interface PageAnimation {

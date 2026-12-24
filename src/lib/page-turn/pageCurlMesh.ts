@@ -1,4 +1,3 @@
-// Adapted from Readest. See LICENSE in this directory for AGPL-3.0 terms.
 // Paper model derived from eBoox 2.63's PageCurlGLSurface renderer:
 // 64 parallel hinges, each rotating PI/65, over 0.7 of the leaf width.
 // Clip at the hinges before deforming: a fixed rectangular grid cuts across

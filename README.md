@@ -6,7 +6,7 @@
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![License](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-Non--commercial-blue.svg)](LICENSE)
 [![Privacy](https://img.shields.io/badge/Privacy-no%20telemetry-brightgreen)](#privacy-and-security-model)
 [![Security tests](https://img.shields.io/badge/Security%20tests-included-blue)](#security-tests)
 [![Platforms](https://img.shields.io/badge/Platforms-Linux%20%C2%B7%20Android-lightgrey)](#install)
@@ -21,10 +21,6 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   <strong>English</strong> | <a href="README.es.md">Español</a>
 </p>
 
-<p align="center">
-  <img src="docs/assets/minerva-demo-en.gif" alt="Minerva English demo: reading an EPUB and taking a note in the notebook" width="800" />
-</p>
-
 <p>
   📖 <strong>User guide:</strong> <a href="docs/user-guide.en.md">English</a> &bull; <a href="docs/user-guide.es.md">Español</a>
   &nbsp;&bull;&nbsp;
@@ -32,7 +28,9 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   <br>
   📜 <strong>Third-party notices:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
-  ⚖️ <strong>License:</strong> <a href="LICENSE">AGPL-3.0</a>
+  ⚖️ <strong>License:</strong> <a href="LICENSE">Non-commercial</a>
+  <br>
+  ▶️ <strong>Presentation video:</strong> <a href="docs/assets/minerva-presentation-en.mp4">English (MP4)</a>
 </p>
 
 </div>
@@ -72,8 +70,7 @@ data directory. There is no account, no telemetry and no background network
 traffic. Sync between your own devices is optional and end-to-end encrypted.
 
 The reading engine is [Foliate-js](https://github.com/johnfactotum/foliate-js),
-vendored so its load guards and our EPUB sanitising stay under our control, and
-the page-turn renderers are adapted from [Readest](https://github.com/readest/readest).
+vendored so its load guards and our EPUB sanitising stay under our control.
 
 ---
 
@@ -185,7 +182,7 @@ not sell books and does not upload your library anywhere.
 
 ### Antivirus reports
 
-**Minerva is not malware.** It is an open-source (AGPL-3.0) local-first EPUB
+**Minerva is not malware.** It is a non-commercial-use local-first EPUB
 reader built with Tauri. It reads local EPUB files, keeps the library, notes
 and annotations in a local SQLite database, offers optional end-to-end
 encrypted sync, and only contacts Wikipedia, Wiktionary, RAE or Merriam-Webster
@@ -407,16 +404,10 @@ Windows.
 
 ## License
 
-Minerva is distributed under the **GNU Affero General Public License v3.0**. See
-[LICENSE](LICENSE).
-
-The project contains page-turn components adapted from **Readest** (AGPL-3.0),
-which is why the whole work is AGPL-3.0, and the **Foliate-js** reading engine
-(MIT). Fonts are bundled under the SIL Open Font License 1.1. Full details in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-If you distribute a modified version, or run one as a network service, AGPL-3.0
-requires you to offer its complete corresponding source under the same licence.
+Minerva is available for **non-commercial use** under the terms in
+[LICENSE](LICENSE). Commercial use requires prior express written
+authorization from the copyright holder. Third-party components and assets
+remain subject to their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
@@ -424,8 +415,6 @@ requires you to offer its complete corresponding source under the same licence.
 
 - [Foliate-js](https://github.com/johnfactotum/foliate-js) by John Factotum — the
   reading engine that makes reflowable EPUB rendering possible.
-- [Readest](https://github.com/readest/readest) — the page-curl and page-flip
-  renderers this project adapts.
 - [Tauri](https://tauri.app), [React](https://react.dev),
   [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com) and
   [Tiptap](https://tiptap.dev) — the stack underneath.

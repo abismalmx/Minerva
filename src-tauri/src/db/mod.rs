@@ -22,7 +22,7 @@ const SHELVES: &str = include_str!("schema_v3.sql");
 const SYNC_LAYER: &str = include_str!("schema_v4.sql");
 
 /// Migración v5: marcadores y estadísticas de lectura locales (spec v2 de
-/// paridad Readest). Locales por dispositivo, fuera del journal de sync.
+/// Se mantienen locales por dispositivo, fuera del journal de sync.
 const PARITY_READING: &str = include_str!("schema_v5.sql");
 
 /// Migración v6: ancla CFI de la ocurrencia concreta de una entidad. El

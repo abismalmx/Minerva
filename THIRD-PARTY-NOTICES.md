@@ -1,8 +1,8 @@
 # Third-party notices
 
-Minerva is distributed under the GNU Affero General Public License v3.0
-(see [LICENSE](LICENSE)). It also contains or bundles the following third-party
-material, which keeps its own terms and notices.
+Minerva's original code is available for non-commercial use under
+[LICENSE](LICENSE). Third-party material included in the project keeps its own
+terms and notices.
 
 ## Foliate-js (vendored reading engine)
 
@@ -14,18 +14,9 @@ material, which keeps its own terms and notices.
   Minerva and remain under the project license, while the original upstream
   code keeps its MIT terms.
 
-## Readest-derived page-turn components
-
-- Paths: `src/lib/readest/` (page-curl and page-flip renderers)
-- Source: https://github.com/readest/readest
-- License: AGPL-3.0 (full text in `src/lib/readest/LICENSE` and in
-  `public/readest-animation-license.txt`, which ships with the app bundle)
-- These files are adaptations and were changed for Minerva. Their AGPL-3.0
-  terms are the reason this project as a whole is released under AGPL-3.0.
-
 ## Page-flip physics model
 
-- Path: `src/lib/readest/pageFlipModel.ts` (embedded notice, preserved verbatim)
+- Path: `src/lib/page-turn/pageFlipModel.ts` (embedded notice, preserved verbatim)
 - Adapted from `react-native-natural-page-turn` (page-turn-core)
 - Copyright (c) 2026 yum
 - License: MIT

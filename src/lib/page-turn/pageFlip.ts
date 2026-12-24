@@ -1,4 +1,3 @@
-// Adapted from Readest. See LICENSE in this directory for AGPL-3.0 terms.
 import {
   FLIP_FRAME_SIZE,
   FLIP_MIN_PRESSED_EDGE_X,

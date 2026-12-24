@@ -1,6 +1,6 @@
 -- Minerva — migración v4: capa de sincronización descentralizada (Fase 5).
 --
--- NOTA DE COORDINACIÓN: la spec v2 (PRD_V2_PARIDAD_READEST.md, D10/D11)
+-- NOTA DE COORDINACIÓN: la especificación de migración v2 (D10/D11)
 -- reservaba el número v4 para bookmarks/reading_stats. La sincronización se
 -- ejecutó primero (2026-11-18) y ocupa v4; los bookmarks/stats de v2 deben
 -- registrarse como v5.

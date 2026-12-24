@@ -1,4 +1,3 @@
-// Adapted from Readest. See LICENSE in this directory for AGPL-3.0 terms.
 import { buildPageCurlMesh } from './pageCurlMesh';
 import { PageFlipLayer } from './pageFlip';
 

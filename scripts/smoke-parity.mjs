@@ -1,5 +1,5 @@
 /**
- * Smoke de paridad Readest (PRD_V2_PARIDAD_READEST.md).
+ * Smoke de compatibilidad para funciones del lector.
  * P1: paso animado (atributo `animated` + diff visual del área de lectura),
  * reduced-motion, zonas de paso (solo fondo de márgenes), notas al pie en
  * popup (Schopenhauer real) y visor de imágenes con zoom. Se amplía con
