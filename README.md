@@ -21,6 +21,10 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   <strong>English</strong> | <a href="README.es.md">Español</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/minerva-demo-en.gif" alt="Minerva English demo: reading an EPUB and taking a note in the notebook" width="800" />
+</p>
+
 <p>
   📖 <strong>User guide:</strong> <a href="docs/user-guide.en.md">English</a> &bull; <a href="docs/user-guide.es.md">Español</a>
   &nbsp;&bull;&nbsp;

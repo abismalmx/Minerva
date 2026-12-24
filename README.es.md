@@ -21,6 +21,10 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   <a href="README.md">English</a> | <strong>Español</strong>
 </p>
 
+<p align="center">
+  <img src="docs/assets/minerva-demo-es.gif" alt="Demostración de Minerva en español: lectura de un EPUB y notas en el cuaderno" width="800" />
+</p>
+
 <p>
   📖 <strong>Guía de usuario:</strong> <a href="docs/user-guide.es.md">Español</a> &bull; <a href="docs/user-guide.en.md">English</a>
   &nbsp;&bull;&nbsp;
