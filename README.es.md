@@ -11,8 +11,8 @@
 [![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
 
-**Análisis de versiones:** [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20APK-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/efcd32890cb40f15d02df506ea7ff69a0531eb8067e74c4863907df8d8f7e1b0?nocache=1) [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20AppImage-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/81ba1b11a748e93c45f37cbd886a46d9df8d69a7b4c94fe39f1cc7579e40211a?nocache=1)<br>
-[![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20APK-16A085)](https://hybrid-analysis.com/sample/efcd32890cb40f15d02df506ea7ff69a0531eb8067e74c4863907df8d8f7e1b0) [![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20AppImage-16A085)](https://hybrid-analysis.com/sample/81ba1b11a748e93c45f37cbd886a46d9df8d69a7b4c94fe39f1cc7579e40211a)
+**Análisis de versiones:** [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20APK-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/d0473ce06946c808555fd292c264599a234cc2cd3bf24c007a2e44fc03599750?nocache=1) [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20AppImage-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/0d236916b6d7045117926b00330acfd1202ddbd4d7fd4af5b842f3dac8ab1d10?nocache=1) [![VirusTotal](https://img.shields.io/badge/VirusTotal-informe%20Windows-394EFF?logo=virustotal&logoColor=white)](https://www.virustotal.com/gui/file/a9f3e54fb6e4015e0dff60a7924c3b64e1e49cbdaf3a7789ad60d159253166c0?nocache=1)<br>
+[![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20APK-16A085)](https://hybrid-analysis.com/sample/d0473ce06946c808555fd292c264599a234cc2cd3bf24c007a2e44fc03599750) [![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20AppImage-16A085)](https://hybrid-analysis.com/sample/0d236916b6d7045117926b00330acfd1202ddbd4d7fd4af5b842f3dac8ab1d10) [![Hybrid Analysis](https://img.shields.io/badge/Hybrid%20Analysis-informe%20Windows-16A085)](https://hybrid-analysis.com/sample/a9f3e54fb6e4015e0dff60a7924c3b64e1e49cbdaf3a7789ad60d159253166c0)
 
 **Lee a tu ritmo. Guarda tus ideas. Vuelve a cada nota desde el pasaje que la inspiró.**  
 Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda citas e ideas vinculadas a cada pasaje; tu biblioteca permanece en tu dispositivo y la sincronización cifrada entre equipos es opcional.
@@ -191,28 +191,75 @@ sube tu biblioteca a ningún sitio.
 
 ### Informes antivirus
 
-Minerva no es malware. Los hallazgos del AppImage en Hybrid Analysis son falsos
-positivos: describen el comportamiento normal del runtime de AppImage, no
-actividad maliciosa de Minerva.
+**Minerva no es malware.** Es un lector de EPUB local-first de código abierto
+(AGPL-3.0) construido con Tauri. Lee archivos EPUB locales, guarda la
+biblioteca, las notas y las anotaciones en una base SQLite local, ofrece
+sincronización cifrada de extremo a extremo opcional y solo consulta Wikipedia,
+Wikcionario, RAE o Merriam-Webster (o busca imágenes) cuando pulsas un botón de
+consulta. No tiene telemetría, ni cuentas, ni peticiones de red automáticas en
+segundo plano, ni permisos de shell o de procesos arbitrarios: su capacidad de
+sistema de archivos se limita a `$APPDATA/**`.
 
-- Abrir `/dev/null` descarta salida mientras el runtime de AppImage gestiona el
-  montaje del sistema de archivos y sus procesos auxiliares. Hybrid Analysis lo
-  relaciona con MITRE
-  [T1070.003, borrar el historial de comandos](https://attack.mitre.org/techniques/T1070%2F003/),
-  pero abrir `/dev/null` no borra el historial de comandos del usuario.
-- `setsid` separa un proceso de la terminal que lo controla como parte del
-  manejo de procesos en segundo plano. No crea un servicio de systemd. MITRE
-  [T1543.002](https://attack.mitre.org/techniques/T1543%2F002/) describe
-  específicamente crear o modificar un servicio de systemd, algo que este
-  hallazgo no muestra.
-- `SIGTERM` solicita que un proceso termine. El runtime de AppImage la usa para
-  cerrar un proceso auxiliar durante la limpieza normal; no indica que Minerva
-  desactive herramientas de seguridad ni destruya datos del sistema. MITRE
-  [T1685](https://attack.mitre.org/techniques/T1685/) describe desactivar o
-  modificar herramientas.
+Algunos analizadores marcan Minerva por los runtimes de empaquetado que usa, no
+por algo que haga Minerva. Informes de la versión 1.1.0:
 
-El runtime de AppImage monta el sistema de archivos empaquetado e inicia la
-aplicación dentro de él, como documenta el [proyecto oficial del runtime de AppImage](https://github.com/AppImage/type2-runtime).
+| Plataforma | VirusTotal | Hybrid Analysis |
+| --- | --- | --- |
+| APK Android (`Minerva_1.1.0_arm64-v8a.apk`) | [Informe APK](https://www.virustotal.com/gui/file/d0473ce06946c808555fd292c264599a234cc2cd3bf24c007a2e44fc03599750?nocache=1) | [Informe APK](https://hybrid-analysis.com/sample/d0473ce06946c808555fd292c264599a234cc2cd3bf24c007a2e44fc03599750) |
+| AppImage Linux (`Minerva_1.1.0_amd64.AppImage`) | [Informe AppImage](https://www.virustotal.com/gui/file/0d236916b6d7045117926b00330acfd1202ddbd4d7fd4af5b842f3dac8ab1d10?nocache=1) | [Informe AppImage](https://hybrid-analysis.com/sample/0d236916b6d7045117926b00330acfd1202ddbd4d7fd4af5b842f3dac8ab1d10) |
+| Instalador Windows beta (`Minerva_1.1.0-beta_x64-setup.exe`) | [Informe Windows](https://www.virustotal.com/gui/file/a9f3e54fb6e4015e0dff60a7924c3b64e1e49cbdaf3a7789ad60d159253166c0?nocache=1) | [Informe Windows](https://hybrid-analysis.com/sample/a9f3e54fb6e4015e0dff60a7924c3b64e1e49cbdaf3a7789ad60d159253166c0) |
+
+El APK de Android es el mismo código de Minerva empaquetado con Tauri para
+Android. Solicita acceso a red solo para consultas iniciadas por el usuario,
+búsqueda de imágenes y sincronización cifrada opcional, y acceso a la cámara
+solo para escanear el código QR de vinculación; la lectura y las notas funcionan
+completamente sin conexión.
+
+#### AppImage (Hybrid Analysis)
+
+Hybrid Analysis da al AppImage una puntuación de amenaza por comportamiento y
+lo etiqueta como "MALICIOSO", pero sus motores antivirus reportan cero
+detecciones (0/0). Todos los indicadores provienen del
+[runtime estándar de AppImage tipo 2](https://github.com/AppImage/type2-runtime),
+que monta el sistema de archivos empaquetado e inicia Minerva dentro de él:
+
+- **"Descarta salida de comando(s)"** se relaciona con MITRE
+  [T1070.003, borrar el historial de comandos](https://attack.mitre.org/techniques/T1070%2F003/):
+  el runtime redirige la salida del lanzador a `/dev/null` mientras inicia la
+  aplicación. Abrir `/dev/null` no borra el historial de comandos del usuario.
+- **"Intenta demonizar el proceso mediante llamadas al sistema"** se relaciona
+  con MITRE [T1543.002](https://attack.mitre.org/techniques/T1543%2F002/): el
+  runtime llama a `setsid` para separarse de la terminal que lo controla y
+  gestionar procesos auxiliares en segundo plano. No crea ni modifica un
+  servicio de systemd.
+- **"Elimina el proceso(s) (syscall)"** se relaciona con MITRE
+  [T1685](https://attack.mitre.org/techniques/T1685/): el runtime envía
+  `SIGTERM` para detener un proceso auxiliar durante la limpieza normal. No
+  desactiva herramientas de seguridad ni destruye datos del sistema.
+
+#### Instalador de Windows (VirusTotal y Hybrid Analysis)
+
+- **VirusTotal:** 1 de 70 motores marca el instalador, Microsoft como
+  `Trojan:Win32/Wacatac.Cl!ml`. El sufijo `!ml` indica una heurística
+  genérica de aprendizaje automático, y Wacatac es una etiqueta amplia que se
+  aplica con frecuencia a instaladores NSIS y de otros tipos. El instalador es
+  un paquete NSIS generado por Tauri y no tiene firma Authenticode, algo que
+  suele disparar heurísticas genéricas de instaladores. Los otros 69 motores no
+  reportan detección.
+- **Hybrid Analysis:** su único indicador es una lectura de registro por
+  `msedgewebview2.exe` en `HKLM` y `HKCU\Software\Microsoft\IdentityCRL` e
+  `Immersive\Production`. Microsoft Edge WebView2 es el webview del sistema que
+  Tauri usa para renderizar la interfaz de Minerva en Windows; esas claves
+  guardan la identidad y el estado de la propia aplicación WebView2. La alerta
+  lo etiqueta como robo de credenciales de correo del registro, pero el código
+  de Minerva no lee credenciales de correo ni el registro de Windows; ese acceso
+  es comportamiento estándar de WebView2.
+
+El código propio de Minerva no descarga malware, no ejecuta archivos
+descargados, no desactiva herramientas de seguridad ni accede a archivos fuera
+de su directorio de datos. El instalador de Windows no está firmado, por lo que
+SmartScreen podría avisar en el primer arranque; puedes verificar el archivo con
+el checksum `.sha256` publicado con cada versión.
 
 ### Pruebas de seguridad incluidas
 
