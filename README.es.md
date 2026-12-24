@@ -21,6 +21,10 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   <a href="README.md">English</a> | <strong>Español</strong>
 </p>
 
+<p align="center">
+  <img src="docs/assets/minerva-demo-es.gif" alt="Demostración de Minerva en español: lectura de un EPUB y notas en el cuaderno" width="800" />
+</p>
+
 <p>
   📖 <strong>Guía de usuario:</strong> <a href="docs/user-guide.es.md">Español</a> &bull; <a href="docs/user-guide.en.md">English</a>
   &nbsp;&bull;&nbsp;
@@ -187,19 +191,28 @@ sube tu biblioteca a ningún sitio.
 
 ### Informes antivirus
 
-Minerva es un lector EPUB legítimo, no es malware. Los hallazgos del AppImage
-que muestra Hybrid Analysis son falsos positivos provocados por el arranque y
-cierre normales de una aplicación Linux:
+Minerva no es malware. Los hallazgos del AppImage en Hybrid Analysis son falsos
+positivos: describen el comportamiento normal del runtime de AppImage, no
+actividad maliciosa de Minerva.
 
-- `setsid` inicia la aplicación en su propia sesión para que funcione separada
-  de la terminal desde la que se abrió.
-- La salida de comandos se redirige a `/dev/null` para que el lanzador y sus
-  procesos auxiliares no llenen la terminal durante el inicio normal.
-- `SIGTERM` permite cerrar un proceso de forma ordenada al salir la aplicación
-  o su lanzador.
+- Abrir `/dev/null` descarta salida mientras el runtime de AppImage gestiona el
+  montaje del sistema de archivos y sus procesos auxiliares. Hybrid Analysis lo
+  relaciona con MITRE
+  [T1070.003, borrar el historial de comandos](https://attack.mitre.org/techniques/T1070%2F003/),
+  pero abrir `/dev/null` no borra el historial de comandos del usuario.
+- `setsid` separa un proceso de la terminal que lo controla como parte del
+  manejo de procesos en segundo plano. No crea un servicio de systemd. MITRE
+  [T1543.002](https://attack.mitre.org/techniques/T1543%2F002/) describe
+  específicamente crear o modificar un servicio de systemd, algo que este
+  hallazgo no muestra.
+- `SIGTERM` solicita que un proceso termine. El runtime de AppImage la usa para
+  cerrar un proceso auxiliar durante la limpieza normal; no indica que Minerva
+  desactive herramientas de seguridad ni destruya datos del sistema. MITRE
+  [T1685](https://attack.mitre.org/techniques/T1685/) describe desactivar o
+  modificar herramientas.
 
-Estas operaciones sirven para abrir y cerrar el AppImage. Minerva las usa para
-ejecutar su lector, no para ocultar actividad maliciosa ni dañar el sistema.
+El runtime de AppImage monta el sistema de archivos empaquetado e inicia la
+aplicación dentro de él, como documenta el [proyecto oficial del runtime de AppImage](https://github.com/AppImage/type2-runtime).
 
 ### Pruebas de seguridad incluidas
 

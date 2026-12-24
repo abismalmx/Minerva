@@ -21,6 +21,10 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   <strong>English</strong> | <a href="README.es.md">Español</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/minerva-demo-en.gif" alt="Minerva English demo: reading an EPUB and taking a note in the notebook" width="800" />
+</p>
+
 <p>
   📖 <strong>User guide:</strong> <a href="docs/user-guide.en.md">English</a> &bull; <a href="docs/user-guide.es.md">Español</a>
   &nbsp;&bull;&nbsp;
@@ -181,19 +185,27 @@ not sell books and does not upload your library anywhere.
 
 ### Antivirus reports
 
-Minerva is a legitimate EPUB reader, not malware. The AppImage findings in
-Hybrid Analysis are false positives caused by ordinary Linux application
-startup and shutdown behavior:
+Minerva is not malware. The AppImage findings in Hybrid Analysis are false
+positives: they describe ordinary AppImage runtime behavior, not malicious
+activity by Minerva.
 
-- `setsid` starts the application in its own session so it can run independently
-  of the terminal that launched it.
-- Redirecting command output to `/dev/null` keeps launcher and helper output
-  from appearing in the terminal during normal startup.
-- `SIGTERM` is used to stop a process cleanly when the application or its
-  launcher is closing.
+- Opening `/dev/null` discards output while the AppImage runtime manages its
+  filesystem mount and helper processes. Hybrid Analysis maps this to MITRE
+  [T1070.003, Clear Command History](https://attack.mitre.org/techniques/T1070%2F003/),
+  but opening `/dev/null` does not clear a user's command history.
+- `setsid` detaches a process from its controlling terminal as part of
+  background process handling. It does not create a systemd service. MITRE
+  [T1543.002](https://attack.mitre.org/techniques/T1543%2F002/) specifically
+  describes creating or modifying a systemd service, which is not what this
+  observation shows.
+- `SIGTERM` asks a process to terminate. The AppImage runtime uses it to stop a
+  helper process during normal cleanup; it does not show Minerva disabling
+  security tools or destroying system data. MITRE
+  [T1685](https://attack.mitre.org/techniques/T1685/) describes disabling or
+  modifying tools.
 
-These operations support launching and closing the AppImage; Minerva uses them
-to run its reader, not to hide malicious activity or damage the system.
+The AppImage runtime mounts the packaged filesystem and starts the application
+inside it, as documented by the [official AppImage runtime project](https://github.com/AppImage/type2-runtime).
 
 ### Security tests
 
