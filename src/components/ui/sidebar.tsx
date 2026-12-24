@@ -10,6 +10,7 @@ import { version } from "../../../package.json";
 import { Button } from "./button";
 import { cn } from "../../lib/utils";
 import { useLanguage } from "../../lib/language";
+import { isWindows } from "../../lib/platform";
 
 export interface SidebarProps {
   onOpenLibrary: () => void;
@@ -77,7 +78,7 @@ export function Sidebar({ onOpenLibrary, onOpenSettings, activeView }: SidebarPr
       <div className="flex-1" />
 
       <span className="font-mono text-[10px] tabular-nums text-ink-muted">
-        v{version}
+        v{version}{isWindows ? " beta" : ""}
       </span>
     </aside>
   );

@@ -5,3 +5,7 @@ export const isTauri =
 /** Tauri Android: mismo backend nativo que escritorio, pero sin diálogos de archivo. */
 export const isAndroid =
   isTauri && typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+
+/** Tauri en Windows: la compilación beta se marca solo en esta plataforma. */
+export const isWindows =
+  isTauri && typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent);

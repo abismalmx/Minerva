@@ -20,6 +20,7 @@ import { MobileNav, Sidebar } from "./components/ui/sidebar";
 import { Button } from "./components/ui/button";
 import { Toast, type ToastData } from "./components/ui/toast";
 import { useHashRoute, bookIdFromHash } from "./hooks/useHashRoute";
+import { useKeyboardInset } from "./hooks/useKeyboardInset";
 import { DuplicateBookError, importWebBook, useLibrary } from "./hooks/useLibrary";
 import { useSyncStatus } from "./hooks/useSyncStatus";
 import { useTheme } from "./hooks/useTheme";
@@ -72,6 +73,7 @@ function describeImport(
 }
 
 export default function App() {
+  useKeyboardInset();
   const { language, preference, setPreference, t } = useLanguage();
   const sortLabels: Record<SortKey, string> = language === "en"
     ? { recent: "Recent", title: "Title", progress: "Progress" }

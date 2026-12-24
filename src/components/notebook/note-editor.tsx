@@ -3,13 +3,14 @@
  * subrayado, tachado, listas, cita, código, separador, deshacer/rehacer),
  * selector de capítulo y autoguardado con debounce de 600 ms.
  */
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import type { JSONContent } from "@tiptap/core";
+import { Extension } from "@tiptap/core";
+import type { Editor, JSONContent } from "@tiptap/core";
 import {
   ArrowLeft,
   Bold,
@@ -34,6 +35,9 @@ import {
 } from "lucide-react";
 
 import { copyText, readClipboardText } from "../../lib/clipboard";
+import { caretScrollDelta } from "../../lib/keyboard";
+import { toggleListInSelection } from "../../lib/list-toggle";
+import type { ListToggleKind } from "../../lib/list-toggle";
 import { noteToMarkdown } from "../../lib/note-markdown";
 import { parseNoteJson } from "../../lib/note-text";
 import { normalizeTags } from "../../lib/tags";
@@ -86,6 +90,7 @@ function ToolButton({
       aria-label={label}
       aria-pressed={active}
       disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(
         "inline-flex h-7 w-7 items-center justify-center rounded-control transition-colors",
@@ -97,6 +102,45 @@ function ToolButton({
     </button>
   );
 }
+
+function applyListToggle(editor: Editor | null, kind: ListToggleKind) {
+  if (!editor || editor.isDestroyed) return;
+  if (!editor.state.selection.empty) {
+    let tr = null;
+    try {
+      tr = toggleListInSelection(editor.state, kind);
+    } catch {
+      tr = null;
+    }
+    if (tr && tr.docChanged) {
+      editor.view.dispatch(tr);
+      editor.view.focus();
+      return;
+    }
+  }
+  if (kind === "bulletList") editor.chain().focus().toggleBulletList().run();
+  else editor.chain().focus().toggleOrderedList().run();
+}
+
+// Los atajos de StarterKit llaman a toggleBulletList/toggleOrderedList por
+// bloques; con prioridad alta los sustituimos por el toggle restringido a la
+// selección sin cambiar el comportamiento con el cursor colapsado.
+const ListSelectionShortcuts = Extension.create({
+  name: "listSelectionShortcuts",
+  priority: 1000,
+  addKeyboardShortcuts() {
+    return {
+      "Mod-Shift-8": () => {
+        applyListToggle(this.editor, "bulletList");
+        return true;
+      },
+      "Mod-Shift-7": () => {
+        applyListToggle(this.editor, "orderedList");
+        return true;
+      },
+    };
+  },
+});
 
 export function NoteEditor({
   note,
@@ -127,11 +171,14 @@ export function NoteEditor({
   const [pasteFallbackOpen, setPasteFallbackOpen] = useState(false);
   const [pasteDraft, setPasteDraft] = useState("");
   const [, rerender] = useReducer((value: number) => value + 1, 0);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const revealFrameRef = useRef(0);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       NoteImage,
+      ListSelectionShortcuts,
       Placeholder.configure({
         placeholder: note.cfiAnchor ? t("Escribe tu nota…") : t("Escribe tu apunte…"),
       }),
@@ -170,13 +217,60 @@ export function NoteEditor({
     },
   });
 
+  // Mantiene el cursor (y con él la última línea escrita) dentro de la zona
+  // visible cuando el teclado en pantalla reduce la altura del panel.
+  const revealCaret = useCallback(() => {
+    const scroller = scrollRef.current;
+    if (!scroller || !editor || editor.isDestroyed || !editor.isFocused) return;
+    let top: number;
+    let bottom: number;
+    const selection = window.getSelection();
+    const range =
+      selection && selection.rangeCount > 0 && scroller.contains(selection.anchorNode)
+        ? selection.getRangeAt(0)
+        : null;
+    const rects = range ? Array.from(range.getClientRects()) : [];
+    const caretRect = rects.length > 0 ? rects[rects.length - 1] : null;
+    if (caretRect && (caretRect.height > 0 || caretRect.top !== 0)) {
+      top = caretRect.top;
+      bottom = caretRect.bottom;
+    } else {
+      try {
+        const coords = editor.view.coordsAtPos(editor.state.selection.to, 1);
+        top = coords.top;
+        bottom = coords.bottom;
+      } catch {
+        return;
+      }
+    }
+    const box = scroller.getBoundingClientRect();
+    const delta = caretScrollDelta({
+      caretTop: top,
+      caretBottom: bottom,
+      boxTop: box.top,
+      boxBottom: box.bottom,
+    });
+    if (delta !== 0) scroller.scrollTop += delta;
+  }, [editor]);
+
+  const scheduleReveal = useCallback(() => {
+    window.cancelAnimationFrame(revealFrameRef.current);
+    revealFrameRef.current = window.requestAnimationFrame(() => {
+      revealFrameRef.current = 0;
+      revealCaret();
+    });
+  }, [revealCaret]);
+
   // El modo lectura solo quita la edición: el texto sigue seleccionable y
   // el autoguardado pendiente termina sin cambios.
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(editing);
-    if (editing) editor.commands.focus("end");
-  }, [editor, editing]);
+    if (editing) {
+      editor.commands.focus("end");
+      scheduleReveal();
+    }
+  }, [editor, editing, scheduleReveal]);
 
   useEffect(() => {
     if (!editor) return;
@@ -185,6 +279,33 @@ export function NoteEditor({
       editor.off("transaction", rerender);
     };
   }, [editor]);
+
+  useEffect(() => {
+    if (!editor) return;
+    const onEdit = () => scheduleReveal();
+    editor.on("focus", onEdit);
+    editor.on("update", onEdit);
+    editor.on("selectionUpdate", onEdit);
+    return () => {
+      editor.off("focus", onEdit);
+      editor.off("update", onEdit);
+      editor.off("selectionUpdate", onEdit);
+      window.cancelAnimationFrame(revealFrameRef.current);
+    };
+  }, [editor, scheduleReveal]);
+
+  useEffect(() => {
+    if (!editor) return;
+    const onViewportChange = () => scheduleReveal();
+    window.addEventListener("resize", onViewportChange);
+    window.visualViewport?.addEventListener("resize", onViewportChange);
+    window.visualViewport?.addEventListener("scroll", onViewportChange);
+    return () => {
+      window.removeEventListener("resize", onViewportChange);
+      window.visualViewport?.removeEventListener("resize", onViewportChange);
+      window.visualViewport?.removeEventListener("scroll", onViewportChange);
+    };
+  }, [editor, scheduleReveal]);
 
   useEffect(
     () => () => {
@@ -470,10 +591,10 @@ export function NoteEditor({
           <Strikethrough aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <div aria-hidden className="mx-1 h-5 w-px bg-border-subtle" />
-        <ToolButton label={t("Lista de viñetas")} active={editor?.isActive("bulletList")} onClick={() => chain()?.toggleBulletList().run()}>
+        <ToolButton label={t("Lista de viñetas")} active={editor?.isActive("bulletList")} onClick={() => applyListToggle(editor, "bulletList")}>
           <List aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
-        <ToolButton label={t("Lista numerada")} active={editor?.isActive("orderedList")} onClick={() => chain()?.toggleOrderedList().run()}>
+        <ToolButton label={t("Lista numerada")} active={editor?.isActive("orderedList")} onClick={() => applyListToggle(editor, "orderedList")}>
           <ListOrdered aria-hidden className="h-3.5 w-3.5" />
         </ToolButton>
         <ToolButton label={t("Cita")} active={editor?.isActive("blockquote")} onClick={() => chain()?.toggleBlockquote().run()}>
@@ -539,7 +660,7 @@ export function NoteEditor({
         </div>
       )}
 
-      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-4">
+      <div ref={scrollRef} className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-4">
         {!editing && editor?.isEmpty && (
           <p className="text-sm italic leading-relaxed text-ink-muted">
             {t("Nota vacía. Pulsa «Editar» para escribir.")}

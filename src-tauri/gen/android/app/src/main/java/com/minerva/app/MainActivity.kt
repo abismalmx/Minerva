@@ -55,8 +55,12 @@ class MainActivity : TauriActivity() {
     // mantiene el contenido dentro de las barras del sistema en cualquier API.
     ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-      insets
+      val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+      val bottom = maxOf(bars.bottom, ime.bottom)
+      view.setPadding(bars.left, bars.top, bars.right, bottom)
+      // Con el teclado abierto el padding ya deja libre el IME; se descuenta
+      // del inset que recibe el WebView para que no lo aplique dos veces.
+      if (ime.bottom > 0) insets.inset(0, 0, 0, ime.bottom) else insets
     }
     applyTheme(canvasColor, darkBars)
   }

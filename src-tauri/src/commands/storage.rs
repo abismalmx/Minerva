@@ -73,19 +73,28 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
+    fn sample_data_dir() -> PathBuf {
+        std::env::temp_dir().join("minerva-data")
+    }
+
     #[test]
     fn layout_places_every_artifact_under_the_data_dir() {
-        let paths = layout(Path::new("/tmp/minerva-data"));
+        let data_dir = sample_data_dir();
+        let paths = layout(&data_dir);
 
-        assert_eq!(paths.books_dir, "/tmp/minerva-data/books");
-        assert_eq!(paths.covers_dir, "/tmp/minerva-data/covers");
-        assert_eq!(paths.entities_dir, "/tmp/minerva-data/entities");
-        assert_eq!(paths.database_file, "/tmp/minerva-data/minerva.db");
+        assert_eq!(Path::new(&paths.data_dir), data_dir.as_path());
+        assert_eq!(Path::new(&paths.books_dir), data_dir.join("books").as_path());
+        assert_eq!(Path::new(&paths.covers_dir), data_dir.join("covers").as_path());
+        assert_eq!(Path::new(&paths.entities_dir), data_dir.join("entities").as_path());
+        assert_eq!(
+            Path::new(&paths.database_file),
+            data_dir.join("minerva.db").as_path()
+        );
     }
 
     #[test]
     fn every_subdirectory_is_nested_inside_the_data_dir() {
-        let data_dir = PathBuf::from("/tmp/minerva-data");
+        let data_dir = sample_data_dir();
         let paths = layout(&data_dir);
 
         for path in [
