@@ -1,4 +1,3 @@
-// Adapted from Readest. See LICENSE in this directory for AGPL-3.0 terms.
 /*
  * Page Flip physics, adapted from page-turn-core (rolled-page-strip.ts,
  * page-turn-worklet.ts) of react-native-natural-page-turn. The Android and

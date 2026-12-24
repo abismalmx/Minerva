@@ -88,7 +88,7 @@ corriente en el directorio de datos y el respaldo es un JSON más assets copiado
 ├── package.json                Scripts de desarrollo, pruebas, release e instalación
 ├── vite.config.ts              Plugins React + Tailwind, alias de foliate, middlewares de dev
 ├── tsconfig*.json              Configuración de app, node y pruebas
-├── public/                     Logo, EPUB de demostración, aviso de Readest incluido
+├── public/                     Logo y EPUB de demostración
 ├── scripts/                    Release, instalación y scripts de humo headless
 ├── src-tauri/
 │   ├── Cargo.toml              Dependencias Rust y perfil de release
@@ -105,7 +105,7 @@ corriente en el directorio de datos y el respaldo es un JSON más assets copiado
 │   ├── main.tsx / App.tsx      Montaje, composición, cambio de vista y modales
 │   ├── components/             library, reader, notebook, inspector, settings, sync, backup, ui
 │   ├── hooks/                  Biblioteca, libro, notas, entidades, resaltados, estado de sync, tema, tiempos
-│   ├── lib/                    db, web-db, foliate, import, lookup, crypto, backup, sync, readest
+│   ├── lib/                    db, web-db, foliate, import, lookup, crypto, backup, sync, page-turn
 │   └── types/                  Interfaces y constantes compartidas (colores, tipos de entidad)
 ├── third_party/foliate-js/     Motor vendorizado (MIT) con guards y saneado locales
 └── docs/                       Esta guía, la guía de usuario y sus versiones en inglés
@@ -686,20 +686,17 @@ ventana, diálogos nativos), el empaquetado para macOS/Windows y iOS.
 
 ## 18. Licencias y avisos de terceros
 
-El proyecto es **AGPL-3.0** porque `src/lib/readest/` adapta los renderizadores de
-paso de página de Readest. Al tocar material de terceros:
+El código original de Minerva se ofrece para uso sin fines comerciales conforme
+a `LICENSE`. El uso comercial requiere autorización expresa y previa por escrito
+del titular. Los componentes de terceros conservan sus propios términos. Al
+tocar material de terceros:
 
-- Conserva los avisos intactos: `src/lib/readest/LICENSE`,
-  `third_party/foliate-js/LICENSE` y el aviso MIT incrustado en
-  `src/lib/readest/pageFlipModel.ts`.
-- Incluye el aviso de Readest en el paquete cuando la app lo distribuya
-  (`public/readest-animation-license.txt` ya lo hace).
+- Conserva los avisos de origen, incluido `third_party/foliate-js/LICENSE` y el
+  aviso MIT incrustado en `src/lib/page-turn/pageFlipModel.ts`.
 - Actualiza [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) con cualquier
   dependencia, fuente o asset nuevo, indicando su licencia.
-- No sustituyas la licencia de un archivo derivado por una más permisiva: sería un
-  incumplimiento de los términos de origen.
-- En una compilación distribuida, la AGPL-3.0 exige ofrecer el código
-  correspondiente.
+- No sustituyas la licencia de un componente de terceros por la licencia del
+  proyecto.
 
 ---
 

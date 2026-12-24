@@ -88,7 +88,7 @@ plus copied assets.
 ├── package.json                Scripts for dev, test, release, install
 ├── vite.config.ts              React + Tailwind plugins, foliate alias, dev middlewares
 ├── tsconfig*.json              App, node and test configurations
-├── public/                     Logo, demo EPUBs, bundled Readest notice
+├── public/                     Logo and demo EPUBs
 ├── scripts/                    Release, install and headless smoke scripts
 ├── src-tauri/
 │   ├── Cargo.toml              Rust dependencies and release profile
@@ -105,7 +105,7 @@ plus copied assets.
 │   ├── main.tsx / App.tsx      Mount, layout, view switching, modals
 │   ├── components/             library, reader, notebook, inspector, settings, sync, backup, ui
 │   ├── hooks/                  Library, reader book, notes, entities, highlights, sync status, theme, timers, storage paths
-│   ├── lib/                    db, web-db, foliate, import, lookup, crypto, backup, sync, readest
+│   ├── lib/                    db, web-db, foliate, import, lookup, crypto, backup, sync, page-turn
 │   └── types/                  Shared interfaces and constants (highlight colours, entity types)
 ├── third_party/foliate-js/     Vendored engine (MIT) with local guards and sanitiser
 └── docs/                       This guide, the user guide and their Spanish versions
@@ -670,18 +670,16 @@ native dialogs), macOS/Windows packaging, and iOS.
 
 ## 18. Licensing and third-party notices
 
-The project is **AGPL-3.0** because `src/lib/readest/` adapts Readest's page-turn
-renderers. When you touch third-party material:
+Minerva's original code is available for non-commercial use under
+`LICENSE`. Commercial use requires prior express written authorization from
+the copyright holder. Third-party components keep their own terms. When you
+touch third-party material:
 
-- Keep notices intact: `src/lib/readest/LICENSE`, `third_party/foliate-js/LICENSE`
-  and the embedded MIT notice in `src/lib/readest/pageFlipModel.ts`.
-- Ship the Readest notice with the bundle when the app distributes it
-  (`public/readest-animation-license.txt` already does).
+- Keep upstream notices intact, including `third_party/foliate-js/LICENSE`
+  and the embedded MIT notice in `src/lib/page-turn/pageFlipModel.ts`.
 - Update [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) for any new
   dependency, font or asset, and state its licence.
-- Do not replace a derived file's licence with a more permissive one; that would
-  breach upstream terms.
-- For a distribution build, AGPL-3.0 requires offering the corresponding source.
+- Do not replace a third-party component's licence with the project licence.
 
 ---
 

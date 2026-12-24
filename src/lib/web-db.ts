@@ -150,7 +150,7 @@ function openDatabase(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("syncState")) {
         db.createObjectStore("syncState", { keyPath: "key" });
       }
-      // v2 (paridad Readest): marcadores y stats, locales por dispositivo.
+      // v2: marcadores y estadísticas locales por dispositivo.
       if (!db.objectStoreNames.contains("bookmarks")) {
         const bookmarks = db.createObjectStore("bookmarks", { keyPath: "id" });
         bookmarks.createIndex("bookId", "bookId", { unique: false });

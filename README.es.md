@@ -6,7 +6,7 @@
 
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-blue.svg)](LICENSE)
+[![Licencia](https://img.shields.io/badge/Licencia-Uso%20no%20comercial-blue.svg)](LICENSE)
 [![Privacidad](https://img.shields.io/badge/Privacidad-sin%20telemetr%C3%ADa-brightgreen)](#privacidad-y-modelo-de-seguridad)
 [![Pruebas de seguridad](https://img.shields.io/badge/Pruebas%20de%20seguridad-incluidas-blue)](#pruebas-de-seguridad-incluidas)
 [![Plataformas](https://img.shields.io/badge/Plataformas-Linux%20%C2%B7%20Android-lightgrey)](#instalación)
@@ -21,10 +21,6 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   <a href="README.md">English</a> | <strong>Español</strong>
 </p>
 
-<p align="center">
-  <img src="docs/assets/minerva-demo-es.gif" alt="Demostración de Minerva en español: lectura de un EPUB y notas en el cuaderno" width="800" />
-</p>
-
 <p>
   📖 <strong>Guía de usuario:</strong> <a href="docs/user-guide.es.md">Español</a> &bull; <a href="docs/user-guide.en.md">English</a>
   &nbsp;&bull;&nbsp;
@@ -32,7 +28,9 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   <br>
   📜 <strong>Avisos de terceros:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
-  ⚖️ <strong>Licencia:</strong> <a href="LICENSE">AGPL-3.0</a>
+  ⚖️ <strong>Licencia:</strong> <a href="LICENSE">Uso no comercial</a>
+  <br>
+  ▶️ <strong>Video de presentación:</strong> <a href="docs/assets/minerva-presentacion-es.mp4">Español (MP4)</a>
 </p>
 
 </div>
@@ -73,8 +71,7 @@ sincronización entre tus equipos es opcional y va cifrada de extremo a extremo.
 
 El motor de lectura es [Foliate-js](https://github.com/johnfactotum/foliate-js),
 vendorizado para que sus guards de carga y el saneado de EPUB sigan bajo nuestro
-control, y los efectos de paso de página están adaptados de
-[Readest](https://github.com/readest/readest).
+control.
 
 ---
 
@@ -191,8 +188,8 @@ sube tu biblioteca a ningún sitio.
 
 ### Informes antivirus
 
-**Minerva no es malware.** Es un lector de EPUB local-first de código abierto
-(AGPL-3.0) construido con Tauri. Lee archivos EPUB locales, guarda la
+**Minerva no es malware.** Es un lector de EPUB local-first para uso sin fines
+comerciales, construido con Tauri. Lee archivos EPUB locales, guarda la
 biblioteca, las notas y las anotaciones en una base SQLite local, ofrece
 sincronización cifrada de extremo a extremo opcional y solo consulta Wikipedia,
 Wikcionario, RAE o Merriam-Webster (o busca imágenes) cuando pulsas un botón de
@@ -421,17 +418,10 @@ Windows.
 
 ## Licencia
 
-Minerva se distribuye bajo la **GNU Affero General Public License v3.0**. Ver
-[LICENSE](LICENSE).
-
-El proyecto incluye componentes de paso de página adaptados de **Readest**
-(AGPL-3.0), y por eso el conjunto es AGPL-3.0, y el motor de lectura
-**Foliate-js** (MIT). Las fuentes se incluyen bajo la SIL Open Font License 1.1.
-El detalle completo está en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-
-Si distribuyes una versión modificada, o la ofreces como servicio en red, la
-AGPL-3.0 exige poner su código fuente completo correspondiente a disposición bajo
-la misma licencia.
+Minerva se ofrece para **uso sin fines comerciales** conforme a los términos de
+[LICENSE](LICENSE). El uso comercial requiere autorización expresa y previa por
+escrito del titular de los derechos. Los componentes y recursos de terceros
+conservan sus propias licencias; consulta [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 
@@ -439,8 +429,6 @@ la misma licencia.
 
 - [Foliate-js](https://github.com/johnfactotum/foliate-js) de John Factotum — el
   motor que hace posible renderizar EPUB de maquetación fluida.
-- [Readest](https://github.com/readest/readest) — los renderizadores de página
-  (curl y flip) que este proyecto adapta.
 - [Tauri](https://tauri.app), [React](https://react.dev),
   [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com) y
   [Tiptap](https://tiptap.dev) — la base tecnológica.

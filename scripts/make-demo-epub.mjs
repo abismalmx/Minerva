@@ -71,7 +71,7 @@ const CHAPTERS = [
     title: "V · La búsqueda",
     paras: [
       "Buscar dentro de un libro es volver sobre los propios pasos. Ctrl+F abre la búsqueda del lector: recorre las secciones lineales del EPUB y devuelve cada coincidencia con su contexto, lista para saltar a ella.",
-      "La búsqueda no distingue mayúsculas ni tildes: «voluntad» encuentra «Voluntad», y «episteme» encuentra «epistémē» cuando el editor la transcribió con griego. El motor es el mismo que usa Readest — Foliate-js — porque Minerva no reinventa lo que ya funciona: lo supera en la capa de estudio.",
+      "La búsqueda no distingue mayúsculas ni tildes: «voluntad» encuentra «Voluntad», y «episteme» encuentra «epistémē» cuando el editor la transcribió con griego. Foliate-js se encarga del renderizado EPUB y Minerva añade herramientas para estudiar el texto.",
       "Prueba a buscar «cuaderno» en este libro de demostración. Verás las coincidencias de varios capítulos con su fragmento de contexto. Pulsa una y el lector te llevará al pasaje exacto, con la posición guardada como CFI.",
       "El índice, por su parte, navega la estructura real del EPUB: capítulos, partes y subsecciones, con el capítulo actual resaltado. Ninguna navegación se inventa: todo sale del propio libro.",
     ],
