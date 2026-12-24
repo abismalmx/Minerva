@@ -29,11 +29,13 @@ Minerva reúne tus libros EPUB y tus notas de lectura en un solo lugar. Guarda c
   📜 <strong>Avisos de terceros:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
   ⚖️ <strong>Licencia:</strong> <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
-  <br>
-  ▶️ <strong>Video de presentación:</strong> <a href="docs/assets/minerva-presentacion-es.mp4">Español (MP4)</a>
 </p>
 
 </div>
+
+<p align="center"><strong>Video de presentación · Español</strong></p>
+
+https://github.com/user-attachments/assets/44368b22-af1a-4621-aa27-24da8e853de6
 
 ---
 

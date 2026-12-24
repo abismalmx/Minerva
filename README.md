@@ -29,11 +29,13 @@ Minerva brings your EPUB books and reading notes together in one place. Save quo
   📜 <strong>Third-party notices:</strong> <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>
   &nbsp;&bull;&nbsp;
   ⚖️ <strong>License:</strong> <a href="LICENSE">PolyForm Noncommercial 1.0.0</a>
-  <br>
-  ▶️ <strong>Presentation video:</strong> <a href="docs/assets/minerva-presentation-en.mp4">English (MP4)</a>
 </p>
 
 </div>
+
+<p align="center"><strong>Presentation video · English</strong></p>
+
+https://github.com/user-attachments/assets/b8bd7242-c05d-4829-9b4b-e4ec3d5ec1f4
 
 ---
 
